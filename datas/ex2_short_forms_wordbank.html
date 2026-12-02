@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Exercise 2: Short Forms (Word Bank) – Present Simple of 'to be'</title>
+  <link rel="stylesheet" href="dict_runtime.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-hover: #3a0ca3;
+      --secondary: #4cc9f0;
+      --success: #2ecc71;
+      --danger: #e74c3c;
+      --bg-color: #f4f7f6;
+      --card-bg: #ffffff;
+      --text-main: #2b2d42;
+      --text-muted: #64748b;
+      --glass-bg: rgba(255, 255, 255, 0.9);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; touch-action: manipulation; }
+    body { background-color: var(--bg-color); padding-top: 84px; padding-bottom: 130px; overflow-x: hidden; color: var(--text-main); }
+
+    header {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.05); padding: 12px 20px;
+      z-index: 1010; color: var(--primary); font-size: 20px; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: transform 0.35s ease;
+    }
+    header.hidden-header { transform: translateY(-100%); }
+    .header-title { flex: 1; text-align: left; }
+    .audio-controls { display: flex; gap: 14px; align-items: center; font-size: 15px; color: var(--text-muted); }
+    .control-item { display: flex; align-items: center; gap: 5px; }
+    .control-item input[type="range"] { width: 70px; cursor: pointer; accent-color: var(--primary); }
+
+    .content { padding: 15px; max-width: 980px; margin: 0 auto; }
+
+    .word-bank {
+      background: transparent; padding: 10px;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 20px; min-height: 58px;
+    }
+    .choice {
+      padding: 12px 24px; font-size: 19px; border-radius: 50px;
+      background: var(--card-bg); color: var(--primary); font-weight: 800; cursor: pointer;
+      border: 2px solid var(--primary); box-shadow: 0 4px 10px rgba(67, 97, 238, 0.1);
+      transition: all 0.22s ease; user-select: none;
+    }
+    .choice:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+    .choice.active-choice { background: var(--primary); color: #fff; transform: scale(1.05); box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.25); }
+    .choice.used { display: none; }
+
+    .dialogue-box {
+      background: var(--card-bg); padding: 36px; border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06); font-size: 26px; line-height: 1.8;
+      text-align: center; min-height: 320px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    #progressText {
+      font-size: 17px; font-weight: 800; color: var(--text-muted);
+      margin-bottom: 18px; text-transform: uppercase; letter-spacing: 0.8px;
+      display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    .line { display: none; margin-bottom: 15px; padding: 22px 18px; border-radius: 16px; border: 2px solid transparent; }
+    .line.active-line { display: block; animation: slideUpFade 0.35s ease forwards; }
+    @keyframes slideUpFade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .line.correct-line { background-color: rgba(46, 204, 113, 0.1); border-color: rgba(46, 204, 113, 0.35); }
+
+    .source-prompt {
+      font-size: 19px; color: var(--text-muted); margin-bottom: 12px; font-weight: 600;
+    }
+    .arrow-badge {
+      display: inline-block; background: #e0e7ff; color: var(--primary);
+      padding: 2px 10px; border-radius: 8px; font-weight: 800; margin: 0 6px;
+    }
+
+    .blank {
+      display: inline-block; min-width: 130px; border-bottom: 3px dashed var(--text-muted);
+      margin: 0 8px; padding: 0 10px; text-align: center; cursor: pointer; font-weight: 800;
+      color: var(--primary); min-height: 40px; vertical-align: bottom; transition: 0.25s;
+    }
+    .blank:hover { border-bottom-color: var(--primary); background: rgba(67, 97, 238, 0.05); }
+    .blank.correct { color: var(--success); border-bottom: 3px solid var(--success); }
+    .blank.wrong { color: var(--danger); border-bottom: 3px solid var(--danger); }
+    .blank:empty::after { content: "_______"; color: #cbd5e1; font-weight: normal; }
+
+    .result-text { font-weight: bold; margin-left: 10px; font-size: 19px; display: none; padding: 5px 15px; border-radius: 20px; }
+    .result-text.correct { color: #fff; background: var(--success); display: inline-block; }
+    .result-text.wrong { color: #fff; background: var(--danger); display: inline-block; }
+
+    .explanation {
+      display: none; margin-top: 22px; padding: 16px 20px; font-size: 18px;
+      background-color: #f8fafc; border-left: 5px solid var(--secondary); border-radius: 12px;
+      color: #334155; text-align: left; line-height: 1.6;
+    }
+    .line.show-explanation .explanation { display: block; }
+
+    .nav-buttons { display: flex; justify-content: space-between; margin-top: 28px; gap: 14px; flex-wrap: wrap; }
+    .nav-btn {
+      flex: 1; padding: 14px 18px; font-size: 17px; border-radius: 12px; border: none; cursor: pointer;
+      background-color: #f1f5f9; color: var(--text-main); font-weight: 700; transition: 0.2s;
+    }
+    .nav-btn:disabled { background-color: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+    .nav-btn.next-btn { background-color: var(--primary); color: white; }
+    .nav-btn.check-btn { background-color: var(--success); color: white; }
+
+    #resultScreen {
+      display: none; background: var(--card-bg); padding: 45px 25px; border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06); text-align: center; font-size: 22px; line-height: 2;
+    }
+    #resultScreen h2 { color: var(--primary); font-size: 36px; margin-bottom: 20px; font-weight: 800; }
+    .result-stats { display: inline-flex; flex-direction: column; text-align: left; margin-bottom: 28px; background: #f8fafc; padding: 20px 34px; border-radius: 16px; border: 1px solid #e2e8f0; }
+    .restart-btn {
+      padding: 14px 36px; font-size: 20px; border-radius: 50px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; font-weight: bold;
+    }
+
+    footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--glass-bg); backdrop-filter: blur(12px);
+      padding: 14px 20px; z-index: 1010; box-shadow: 0 -4px 15px rgba(0,0,0,0.04);
+      border-top: 1px solid rgba(0,0,0,0.05); transition: transform 0.35s ease;
+    }
+    footer.hidden-footer { transform: translateY(100%); }
+    .progress-container { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: rgba(0,0,0,0.05); }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--secondary), var(--primary)); transition: width 0.4s ease; }
+    .footer-content { display: flex; justify-content: space-between; align-items: center; max-width: 1120px; margin: 0 auto; flex-wrap: wrap; gap: 12px; }
+    .stats-bar { display: flex; gap: 12px; font-size: 16px; font-weight: 700; }
+    .stats-pill { background: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid #e2e8f0; }
+    .correct-val { color: var(--success); }
+    .incorrect-val { color: var(--danger); }
+    .footer-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .footer-btn { padding: 9px 16px; font-size: 15px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; font-weight: 700; cursor: pointer; }
+    .footer-btn.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .toggle-visibility-btn {
+      position: fixed; right: 15px; z-index: 1005; background: #fff; color: var(--text-muted);
+      border: 1px solid #e2e8f0; border-radius: 50%; cursor: pointer; width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); opacity: 0.7;
+    }
+    #toggleHeaderBtn { top: 82px; }
+    #toggleFooterBtn { bottom: 90px; }
+
+    /* Grammar Quick Preview Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9990; backdrop-filter: blur(4px); }
+    #previewPopup {
+      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: #fff; padding: 26px; border-radius: 22px; z-index: 9991;
+      width: 92%; max-width: 720px; max-height: 85vh; overflow: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    #previewPopup.show { display: block; }
+    #previewPopup table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+    #previewPopup th, #previewPopup td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    #previewPopup th { background: #4361ee; color: #fff; }
+    .btn-close-preview {
+      position: absolute; top: 14px; right: 14px; width: 34px; height: 34px;
+      border-radius: 50%; border: none; background: #fee2e2; color: var(--danger); font-weight: 800; cursor: pointer;
+    }
+
+    #drawingCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 1000; touch-action: none; }
+    #drawingCanvas.active { pointer-events: auto; }
+
+    @media (max-width: 768px) {
+      body { padding-top: 120px; padding-bottom: 155px; }
+      .dialogue-box { padding: 20px 14px; font-size: 20px; }
+      .choice { font-size: 16px; padding: 9px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="drawingCanvas"></canvas>
+<button id="toggleHeaderBtn" class="toggle-visibility-btn" onclick="toggleHeader()" title="Ẩn/Hiện Header">👁️</button>
+<button id="toggleFooterBtn" class="toggle-visibility-btn" onclick="toggleFooter()" title="Ẩn/Hiện Footer">👁️</button>
+
+<header id="mainHeader">
+  <a href="../index.html" class="global-home-btn">🏠 Ngữ pháp &amp; Bài tập</a>
+  <div class="header-title">✂️ Exercise 2: Short Forms (Word Bank)</div>
+  <div class="audio-controls">
+    <div class="control-item"><span>🔊</span><input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1"></div>
+    <div class="control-item"><span>⚡</span><input type="range" id="speedSlider" min="0.5" max="1.8" step="0.1" value="1"></div>
+  </div>
+</header>
+
+<div class="content">
+  <div class="word-bank" id="wordBank"></div>
+
+  <div class="dialogue-box" id="gameArea">
+    <div id="progressText"></div>
+    <div id="sentencesContainer"></div>
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prevBtn" onclick="prevSentence()">⬅ Back</button>
+      <button class="nav-btn check-btn" id="checkBtn" onclick="checkCurrentSentence()">✔ Check</button>
+      <button class="nav-btn next-btn" id="nextBtn" onclick="nextSentence()">Next ➡</button>
+    </div>
+  </div>
+
+  <div id="resultScreen">
+    <h2>🎉 Hoàn thành Exercise 2! 🎉</h2>
+    <div class="result-stats">
+      <p>⏱ <strong>Thời gian:</strong> <span id="resTime">00:00</span></p>
+      <p>✔ <strong>Đúng:</strong> <span id="resCorrect" style="color:var(--success);">0</span></p>
+      <p>✖ <strong>Sai:</strong> <span id="resIncorrect" style="color:var(--danger);">0</span></p>
+      <p>🎯 <strong>Độ chính xác:</strong> <span id="resAccuracy" style="color:var(--primary); font-weight:bold;">0%</span></p>
+    </div>
+    <div>
+      <button class="restart-btn" onclick="resetAll()">🔄 Làm lại</button>
+      <a href="ex3_negative_question_blanks.html" class="restart-btn" style="text-decoration:none; display:inline-block; margin-left:10px;">➡ Exercise 3</a>
+    </div>
+  </div>
+</div>
+
+<footer id="mainFooter">
+  <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="footer-content">
+    <div class="stats-bar">
+      <div class="stats-pill">⏱ <span id="timeDisplay">00:00</span></div>
+      <div class="stats-pill"><span class="correct-val">✔ <span id="correctCount">0</span></span></div>
+      <div class="stats-pill"><span class="incorrect-val">✖ <span id="incorrectCount">0</span></span></div>
+    </div>
+    <div class="footer-buttons">
+      <button class="footer-btn" onclick="openPreview()">🔍 Bảng rút gọn</button>
+      <button class="footer-btn btn-pen" id="penBtn" onclick="togglePen()">🖍️ Bút vẽ</button>
+      <button class="footer-btn" onclick="clearCanvas()">🧹 Xóa nét</button>
+      <button class="footer-btn" onclick="resetAll()">🔄 Làm lại</button>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="mainOverlay" onclick="closePreview()"></div>
+<div id="previewPopup">
+  <button class="btn-close-preview" onclick="closePreview()">✖</button>
+  <h3 style="color:#4361ee; margin-bottom:6px;">Bảng dạng rút gọn của ‘to be’ (Short Forms)</h3>
+  <table>
+    <thead><tr><th>Khẳng định</th><th>Phủ định</th><th>Ghi chú</th></tr></thead>
+    <tbody>
+      <tr><td>I am ➡ <strong>I'm</strong></td><td>I am not ➡ <strong>I'm not</strong></td><td>Không viết *I amn't</td></tr>
+      <tr><td>You are ➡ <strong>You're</strong></td><td>You are not ➡ <strong>You aren't / You're not</strong></td><td>—</td></tr>
+      <tr><td>He is ➡ <strong>He's</strong></td><td>He is not ➡ <strong>He isn't / He's not</strong></td><td>—</td></tr>
+      <tr><td>She is ➡ <strong>She's</strong></td><td>She is not ➡ <strong>She isn't / She's not</strong></td><td>—</td></tr>
+      <tr><td>It is ➡ <strong>It's</strong></td><td>It is not ➡ <strong>It isn't / It's not</strong></td><td>—</td></tr>
+      <tr><td>We are ➡ <strong>We're</strong></td><td>We are not ➡ <strong>We aren't / We're not</strong></td><td>—</td></tr>
+      <tr><td>They are ➡ <strong>They're</strong></td><td>They are not ➡ <strong>They aren't / They're not</strong></td><td>—</td></tr>
+      <tr><td>Tên riêng + is ➡ <strong>Sheila's / Clara's</strong></td><td>Tên riêng + isn't ➡ <strong>Sheila isn't</strong></td><td>Dùng 's được sau tên riêng</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<script src="to_be_dictionary.js"></script>
+<script src="dict_runtime.js"></script>
+<script>
+const items = [
+  {
+    audio: "../sounds/ex2_01.mp3",
+    original: "She is fantastic.",
+    before: "",
+    ans: "She's",
+    after: "fantastic.",
+    choices: ["She's", "She're", "Shes", "She isn't"],
+    exp: "<strong>She is = She's</strong>. Cô ấy thật tuyệt vời."
+  },
+  {
+    audio: "../sounds/ex2_02.mp3",
+    original: "We are in Spain.",
+    before: "",
+    ans: "We're",
+    after: "in Spain.",
+    choices: ["We're", "We's", "Were", "We'm"],
+    exp: "<strong>We are = We're</strong>. Chúng tôi đang ở Tây Ban Nha."
+  },
+  {
+    audio: "../sounds/ex2_03.mp3",
+    original: "You are not my friend.",
+    before: "You",
+    ans: "aren't",
+    after: "my friend.",
+    choices: ["aren't", "isn't", "am not", "are'nt"],
+    exp: "<strong>are not = aren't</strong>. Bạn không phải bạn của tôi."
+  },
+  {
+    audio: "../sounds/ex2_04.mp3",
+    original: "Sheila is from Brighton.",
+    before: "",
+    ans: "Sheila's",
+    after: "from Brighton.",
+    choices: ["Sheila's", "Sheila're", "Sheilas", "Sheila'm"],
+    exp: "Chúng ta có thể dùng <strong>'s</strong> sau tên riêng: <strong>Sheila is = Sheila's</strong>."
+  },
+  {
+    audio: "../sounds/ex2_05.mp3",
+    original: "The chairs are not expensive.",
+    before: "The chairs",
+    ans: "aren't",
+    after: "expensive.",
+    choices: ["aren't", "isn't", "am not", "not are"],
+    exp: "<em>The chairs</em> (số nhiều) + <em>are not</em> = <strong>aren't</strong>. Những chiếc ghế không đắt."
+  },
+  {
+    audio: "../sounds/ex2_06.mp3",
+    original: "I am not British.",
+    before: "",
+    ans: "I'm not",
+    after: "British.",
+    choices: ["I'm not", "I amn't", "I aren't", "Im' not"],
+    exp: "<strong>I am not = I'm not</strong> (không có dạng rút gọn *amn't). Tôi không phải người Anh."
+  },
+  {
+    audio: "../sounds/ex2_07.mp3",
+    original: "Clara is a good student.",
+    before: "",
+    ans: "Clara's",
+    after: "a good student.",
+    choices: ["Clara's", "Clara're", "Claras", "Clara isn't"],
+    exp: "<strong>Clara is = Clara's</strong> (dùng <strong>'s</strong> sau tên riêng). Clara là một học sinh giỏi."
+  },
+  {
+    audio: "../sounds/ex2_08.mp3",
+    original: "You are great.",
+    before: "",
+    ans: "You're",
+    after: "great.",
+    choices: ["You're", "Your", "You's", "You'm"],
+    exp: "<strong>You are = You're</strong> (cẩn thận tránh nhầm với tính từ sở hữu <em>Your</em>). Bạn thật tuyệt."
+  },
+  {
+    audio: "../sounds/ex2_09.mp3",
+    original: "They are my friends.",
+    before: "",
+    ans: "They're",
+    after: "my friends.",
+    choices: ["They're", "Their", "They's", "There"],
+    exp: "<strong>They are = They're</strong> (cẩn thận phân biệt với <em>Their</em> và <em>There</em>). Họ là bạn của tôi."
+  },
+  {
+    audio: "../sounds/ex2_10.mp3",
+    original: "He is not angry.",
+    before: "He",
+    ans: "isn't",
+    after: "angry.",
+    choices: ["isn't", "aren't", "is'nt", "am not"],
+    exp: "<strong>is not = isn't</strong>. Anh ấy không tức giận."
+  }
+];
+
+let timerInterval = null, timeSeconds = 0, isTimerStarted = false;
+let correctScore = 0, incorrectScore = 0;
+let checkedStatus = new Array(items.length).fill(false);
+let selectedEl = null;
+let currentSentenceIndex = 0;
+let currentAudio = null;
+
+const volSlider = document.getElementById("volumeSlider");
+const speedSlider = document.getElementById("speedSlider");
+
+function stopSentenceAudio() {
+  if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+}
+function playSentenceAudio(index) {
+  if (index === undefined) index = currentSentenceIndex;
+  const item = items[index];
+  if (!item || !item.audio) return;
+  stopSentenceAudio();
+  currentAudio = new Audio(item.audio);
+  currentAudio.volume = parseFloat(volSlider.value);
+  currentAudio.playbackRate = parseFloat(speedSlider.value);
+  currentAudio.play().catch(e => console.warn(e));
+}
+volSlider.addEventListener("input", e => { if (currentAudio) currentAudio.volume = parseFloat(e.target.value); });
+speedSlider.addEventListener("input", e => { if (currentAudio) currentAudio.playbackRate = parseFloat(e.target.value); });
+
+function toggleHeader() { document.getElementById("mainHeader").classList.toggle("hidden-header"); }
+function toggleFooter() { document.getElementById("mainFooter").classList.toggle("hidden-footer"); }
+function openPreview() { document.getElementById("mainOverlay").style.display = "block"; document.getElementById("previewPopup").classList.add("show"); }
+function closePreview() { document.getElementById("mainOverlay").style.display = "none"; document.getElementById("previewPopup").classList.remove("show"); }
+
+function startTimer() {
+  if (!isTimerStarted) {
+    isTimerStarted = true;
+    timerInterval = setInterval(() => {
+      timeSeconds++;
+      const m = String(Math.floor(timeSeconds / 60)).padStart(2, "0");
+      const s = String(timeSeconds % 60).padStart(2, "0");
+      document.getElementById("timeDisplay").textContent = `${m}:${s}`;
+    }, 1000);
+  }
+}
+
+function buildSentences() {
+  const container = document.getElementById("sentencesContainer");
+  container.innerHTML = "";
+  items.forEach((item, idx) => {
+    const lineDiv = document.createElement("div");
+    lineDiv.className = "line";
+    lineDiv.dataset.sentence = idx + 1;
+
+    const origHtml = window.wrapClickableWords(item.original);
+    const beforeHtml = item.before ? window.wrapClickableWords(item.before) + " " : "";
+    const afterHtml = item.after ? " " + window.wrapClickableWords(item.after) : "";
+
+    lineDiv.innerHTML = `
+      <div class="source-prompt">${origHtml} <span class="arrow-badge">⇒ rút gọn</span></div>
+      <div>
+        ${beforeHtml}<span class="blank" data-answer="${item.ans}"></span>${afterHtml}
+        <span class="result-text"></span>
+      </div>
+      <div class="explanation"><strong>💡 Giải thích:</strong> ${item.exp}</div>
+    `;
+    container.appendChild(lineDiv);
+  });
+}
+
+function showSentence(index) {
+  currentSentenceIndex = index;
+  const lines = document.querySelectorAll(".line");
+  lines.forEach((l, i) => l.classList.toggle("active-line", i === index));
+
+  document.getElementById("progressText").innerHTML = `
+    <span>Question ${index + 1} / ${items.length}</span>
+    <button type="button" class="speaker-pill-btn" onclick="playSentenceAudio(${index})">🔊 Nghe câu mẫu</button>
+  `;
+  document.getElementById("prevBtn").disabled = (index === 0);
+  document.getElementById("checkBtn").disabled = checkedStatus[index];
+  document.getElementById("nextBtn").textContent = (index === items.length - 1) ? "Finish 🏁" : "Next ➡";
+
+  const bank = document.getElementById("wordBank");
+  bank.innerHTML = "";
+  selectedEl = null;
+
+  const currentBlank = lines[index].querySelector(".blank");
+  const shuffled = [...items[index].choices].sort(() => Math.random() - 0.5);
+  shuffled.forEach(txt => {
+    const s = document.createElement("span");
+    s.className = "choice";
+    s.textContent = txt;
+    if (currentBlank.textContent === txt) s.classList.add("used");
+    s.onclick = () => {
+      window.speakEnglishWord(txt);
+      if (checkedStatus[index]) return;
+      startTimer();
+      // Place directly into the single blank (or select if desired)
+      const prevVal = currentBlank.textContent;
+      if (prevVal) {
+        document.querySelectorAll(".choice").forEach(c => { if (c.textContent === prevVal) c.classList.remove("used"); });
+      }
+      currentBlank.textContent = txt;
+      currentBlank.className = "blank";
+      lines[index].classList.remove("correct-line", "show-explanation");
+      const rTxt = lines[index].querySelector(".result-text");
+      if (rTxt) { rTxt.className = "result-text"; rTxt.style.display = ""; }
+      s.classList.add("used");
+    };
+    bank.appendChild(s);
+  });
+}
+
+function initGame() {
+  buildSentences();
+  document.querySelectorAll(".blank").forEach((blank, idx) => {
+    blank.onclick = () => {
+      if (checkedStatus[idx]) return;
+      startTimer();
+      if (blank.textContent !== "") {
+        const val = blank.textContent;
+        document.querySelectorAll(".choice").forEach(c => { if (c.textContent === val) c.classList.remove("used"); });
+        blank.textContent = "";
+        blank.className = "blank";
+      }
+    };
+  });
+  showSentence(0);
+}
+
+function checkCurrentSentence() {
+  const index = currentSentenceIndex;
+  const lineDiv = document.querySelectorAll(".line")[index];
+  const blank = lineDiv.querySelector(".blank");
+  const resText = lineDiv.querySelector(".result-text");
+
+  if (!blank.textContent.trim()) {
+    blank.classList.add("wrong");
+    resText.textContent = "Hãy chọn một từ!";
+    resText.className = "result-text wrong";
+    resText.style.display = "inline-block";
+    return;
+  }
+
+  const isCorrect = blank.textContent.trim() === blank.dataset.answer;
+  blank.classList.toggle("correct", isCorrect);
+  blank.classList.toggle("wrong", !isCorrect);
+
+  playSentenceAudio(index);
+
+  if (!checkedStatus[index]) {
+    checkedStatus[index] = true;
+    document.getElementById("checkBtn").disabled = true;
+    if (isCorrect) correctScore++; else incorrectScore++;
+    document.getElementById("correctCount").textContent = correctScore;
+    document.getElementById("incorrectCount").textContent = incorrectScore;
+    const completed = checkedStatus.filter(Boolean).length;
+    document.getElementById("progressBar").style.width = `${(completed / items.length) * 100}%`;
+  }
+
+  lineDiv.classList.add("show-explanation");
+  if (isCorrect) {
+    lineDiv.classList.add("correct-line");
+    resText.textContent = "Correct!";
+    resText.className = "result-text correct";
+  } else {
+    lineDiv.classList.remove("correct-line");
+    resText.textContent = `Đáp án đúng: ${blank.dataset.answer}`;
+    resText.className = "result-text wrong";
+  }
+  resText.style.display = "inline-block";
+}
+
+function prevSentence() { stopSentenceAudio(); if (currentSentenceIndex > 0) showSentence(currentSentenceIndex - 1); }
+function nextSentence() {
+  stopSentenceAudio();
+  if (currentSentenceIndex < items.length - 1) showSentence(currentSentenceIndex + 1);
+  else showResultScreen();
+}
+
+function showResultScreen() {
+  stopSentenceAudio();
+  clearInterval(timerInterval);
+  document.getElementById("gameArea").style.display = "none";
+  document.getElementById("wordBank").style.display = "none";
+  document.getElementById("resultScreen").style.display = "block";
+  const m = String(Math.floor(timeSeconds / 60)).padStart(2, "0");
+  const s = String(timeSeconds % 60).padStart(2, "0");
+  document.getElementById("resTime").textContent = `${m}:${s}`;
+  document.getElementById("resCorrect").textContent = correctScore;
+  document.getElementById("resIncorrect").textContent = incorrectScore;
+  const total = correctScore + incorrectScore;
+  document.getElementById("resAccuracy").textContent = `${total ? Math.round((correctScore / total) * 100) : 0}%`;
+}
+
+function resetAll() {
+  stopSentenceAudio();
+  clearInterval(timerInterval);
+  isTimerStarted = false; timeSeconds = 0; correctScore = 0; incorrectScore = 0;
+  checkedStatus = new Array(items.length).fill(false);
+  document.getElementById("timeDisplay").textContent = "00:00";
+  document.getElementById("correctCount").textContent = "0";
+  document.getElementById("incorrectCount").textContent = "0";
+  document.getElementById("progressBar").style.width = "0%";
+  document.getElementById("gameArea").style.display = "flex";
+  document.getElementById("wordBank").style.display = "flex";
+  document.getElementById("resultScreen").style.display = "none";
+  initGame();
+  clearCanvas();
+}
+
+const canvas = document.getElementById("drawingCanvas");
+const ctx = canvas.getContext("2d");
+let drawing = false;
+window.penEnabled = false;
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; ctx.lineCap = "round"; ctx.lineWidth = 3; ctx.strokeStyle = "#ef4444"; }
+window.addEventListener("resize", resize); resize();
+function togglePen() {
+  window.penEnabled = !window.penEnabled;
+  canvas.classList.toggle("active", window.penEnabled);
+  const btn = document.getElementById("penBtn");
+  btn.classList.toggle("active", window.penEnabled);
+  btn.textContent = window.penEnabled ? "🖍️ Bút: BẬT" : "🖍️ Bút vẽ";
+}
+function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+canvas.addEventListener("pointerdown", e => { if (!window.penEnabled) return; drawing = true; ctx.beginPath(); ctx.moveTo(e.clientX, e.clientY); });
+canvas.addEventListener("pointermove", e => { if (!drawing || !window.penEnabled) return; ctx.lineTo(e.clientX, e.clientY); ctx.stroke(); });
+window.addEventListener("pointerup", () => drawing = false);
+
+initGame();
+</script>
+</body>
+</html>

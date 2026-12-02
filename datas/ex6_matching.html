@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Matching – Present Simple of 'to be'</title>
+  <link rel="stylesheet" href="dict_runtime.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+      text-align: center; padding: 78px 10px 40px; min-height: 100vh; color: #1e293b; overflow-x: hidden;
+    }
+    body.header-hidden { padding-top: 18px !important; }
+
+    #penCanvas { position: fixed; inset: 0; z-index: 500; pointer-events: none; }
+    #penCanvas.active { pointer-events: auto; cursor: crosshair; }
+
+    #topInfoBar {
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+      padding: 8px 54px 8px 15px; font-size: 15px; font-weight: bold; color: #334155;
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: fixed; top: 0; left: 0; right: 0; z-index: 998;
+      border-bottom: 3px solid #fbc2eb; transition: transform 0.3s ease;
+    }
+    #topInfoBar.hidden { transform: translateY(-100%); }
+
+    .stat-badge {
+      background: #fff0f6; border: 2px solid #ffadd2; padding: 5px 12px;
+      border-radius: 20px; font-weight: 800; color: #c41d7f;
+    }
+    .tool-btn {
+      padding: 6px 12px; border-radius: 12px; border: 2px solid #91d5ff; background: #e6f7ff;
+      cursor: pointer; font-size: 14px; font-weight: 700; color: #096dd9; transition: 0.2s;
+    }
+    .tool-btn:hover { background: #bae0ff; }
+    .tool-btn.active { background: #1890ff; color: #fff; border-color: #096dd9; }
+
+    #toggleHeaderBtn {
+      position: fixed; top: 8px; right: 12px; z-index: 1000;
+      background: #ffffff; border: 2px solid #ffadd2; border-radius: 50%;
+      width: 36px; height: 36px; cursor: pointer; font-size: 16px;
+    }
+
+    .round-bar {
+      max-width: 1100px; margin: 0 auto 14px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .round-btn {
+      padding: 8px 18px; border-radius: 999px; border: 2px solid #fff; background: rgba(255,255,255,0.75);
+      font-weight: 800; color: #4338ca; cursor: pointer;
+    }
+    .round-btn.active { background: #4338ca; color: #fff; border-color: #4338ca; }
+
+    .content {
+      max-width: 1120px; margin: 0 auto; background: rgba(255, 255, 255, 0.95);
+      padding: 20px 22px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+      position: relative; z-index: 10; border: 3px solid #ffffff;
+    }
+    #match-board { display: flex; position: relative; width: 100%; justify-content: space-between; gap: 50px; }
+    .match-col { flex: 1; display: flex; flex-direction: column; gap: 10px; z-index: 2; }
+    .match-card {
+      background: #fff; padding: 11px 14px; border-radius: 12px; border: 3px solid #d9d9d9;
+      cursor: pointer; font-size: 19px; font-weight: 700; color: #334155;
+      transition: 0.2s; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px;
+      min-height: 58px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); user-select: none;
+    }
+    .match-card:hover { transform: translateY(-2px); border-color: #69c0ff; color: #096dd9; }
+    .match-card.selected { border-color: #ffc53d; background: #fffbe6; color: #d46b08; transform: scale(1.02); }
+    .match-card.correct { background: #f6ffed; color: #389e0d; border-color: #95de64; pointer-events: none; }
+    .match-card.wrong { animation: shake 0.4s; border-color: #ff7875; background: #fff1f0; color: #cf1322; }
+    body.dict-mode-on .match-card[data-type="L"] { border-style: dashed; border-color: #0284c7; }
+
+    #match-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .connecting-line { fill: none; stroke-width: 5; stroke-linecap: round; }
+    .line-correct { stroke: #73d13d; }
+    .line-wrong { stroke: #ff4d4f; }
+
+    #bottomNotice {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(150%);
+      padding: 12px 30px; border-radius: 40px; color: white; font-size: 20px; font-weight: bold;
+      display: none; z-index: 1001; box-shadow: 0 10px 25px rgba(0,0,0,0.2); transition: transform 0.25s ease;
+    }
+    #bottomNotice.show { transform: translateX(-50%) translateY(0); }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+    @media (max-width: 768px) {
+      body { padding-top: 120px; }
+      #match-board { gap: 16px; }
+      .match-card { font-size: 14px; padding: 8px; min-height: 52px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="penCanvas"></canvas>
+
+<div id="topInfoBar">
+  <a href="../index.html" class="global-home-btn">🏠 Ngữ pháp &amp; Bài tập</a>
+  <div id="score" class="stat-badge">✅ 0/10 &nbsp;|&nbsp; ❌ 0</div>
+  <div id="timer" class="stat-badge">⏱ 0s</div>
+  <button id="dictBtn" class="tool-btn" onclick="toggleDictMode()">📖 Tra từ: TẮT</button>
+  <button id="penBtn" class="tool-btn" onclick="togglePen()">🖌️ Bút vẽ</button>
+  <button class="tool-btn" onclick="clearCanvas()">🧹 Xóa vẽ</button>
+  <button class="tool-btn" onclick="initRound(currentRound)">🔄 Chơi lại</button>
+</div>
+<button id="toggleHeaderBtn" onclick="toggleHeader()" title="Ẩn/Hiện Header">🔼</button>
+
+<div class="round-bar">
+  <button class="round-btn active" id="roundBtn0" onclick="initRound(0)">Vòng 1: Hội thoại &amp; Dạng rút gọn (10 câu)</button>
+  <button class="round-btn" id="roundBtn1" onclick="initRound(1)">Vòng 2: Cách dùng động từ ‘to be’ (10 câu)</button>
+</div>
+
+<main class="content">
+  <div id="match-board">
+    <svg id="match-svg"></svg>
+    <div class="match-col" id="col-left"></div>
+    <div class="match-col" id="col-right"></div>
+  </div>
+</main>
+
+<div id="bottomNotice"></div>
+
+<script src="to_be_dictionary.js"></script>
+<script src="dict_runtime.js"></script>
+<script>
+const ROUNDS = [
+  [
+    { en: "Are you a teacher? Yes, I am.", vi: "Bạn có phải là giáo viên không? Vâng, đúng vậy.", audio: "../sounds/ex1_01.mp3" },
+    { en: "Is your name Marcus? Yes, it is.", vi: "Tên của bạn là Marcus phải không? Vâng, đúng vậy.", audio: "../sounds/ex1_02.mp3" },
+    { en: "Are your children here? No, they aren't.", vi: "Các con của bạn có ở đây không? Không, chúng không ở đây.", audio: "../sounds/ex1_03.mp3" },
+    { en: "Is this your suitcase? No, it isn't.", vi: "Đây có phải va li của bạn không? Không, không phải.", audio: "../sounds/ex1_04.mp3" },
+    { en: "Where are we? I think this is Oxford Street.", vi: "Chúng ta đang ở đâu? Tôi nghĩ đây là phố Oxford.", audio: "../sounds/ex1_05.mp3" },
+    { en: "Is it Saturday today? No, it's Sunday.", vi: "Hôm nay là thứ Bảy phải không? Không, hôm nay là Chủ nhật.", audio: "../sounds/ex1_06.mp3" },
+    { en: "She's fantastic.", vi: "Cô ấy thật tuyệt vời.", audio: "../sounds/ex2_01.mp3" },
+    { en: "We're in Spain.", vi: "Chúng tôi đang ở Tây Ban Nha.", audio: "../sounds/ex2_02.mp3" },
+    { en: "The chairs aren't expensive.", vi: "Những chiếc ghế không đắt.", audio: "../sounds/ex2_05.mp3" },
+    { en: "I'm not British.", vi: "Tôi không phải là người Anh.", audio: "../sounds/ex2_06.mp3" }
+  ],
+  [
+    { en: "I'm Steven, and this is Isabella. And this is my daughter, Alicia.", vi: "Tôi là Steven, đây là Isabella. Còn đây là con gái tôi, Alicia.", audio: "../sounds/g_11.mp3" },
+    { en: "I'm 24 years old, and my father is 50.", vi: "Tôi 24 tuổi, và bố tôi 50 tuổi.", audio: "../sounds/g_12.mp3" },
+    { en: "I'm a teacher, and my wife is a doctor.", vi: "Tôi là giáo viên, và vợ tôi là bác sĩ.", audio: "../sounds/g_13.mp3" },
+    { en: "Alex is from Ireland, and Sonia is from Spain.", vi: "Alex đến từ Ireland, và Sonia đến từ Tây Ban Nha.", audio: "../sounds/g_14.mp3" },
+    { en: "I'm scared. She is very tired.", vi: "Tôi sợ hãi. Cô ấy rất mệt.", audio: "../sounds/g_15.mp3" },
+    { en: "Our dog is black. His eyes are blue.", vi: "Con chó của chúng tôi màu đen. Mắt nó màu xanh dương.", audio: "../sounds/g_16.mp3" },
+    { en: "It's seven pounds. This T-shirt is twenty dollars.", vi: "Cái đó giá bảy bảng. Chiếc áo thun này giá 20 đô la.", audio: "../sounds/g_17.mp3" },
+    { en: "It's sunny today. It is very cold this morning.", vi: "Hôm nay trời nắng. Sáng nay trời rất lạnh.", audio: "../sounds/g_18.mp3" },
+    { en: "What time is it? It's ten past four.", vi: "Mấy giờ rồi? Bây giờ là 4 giờ 10 phút.", audio: "../sounds/g_19.mp3" },
+    { en: "He is very short and thin. These cars are old and cheap.", vi: "Anh ấy rất thấp và gầy. Những chiếc xe này cũ và rẻ.", audio: "../sounds/g_20.mp3" }
+  ]
+];
+
+let currentRound = 0;
+let matched = 0, errors = 0, seconds = 0;
+let timerInterval = null;
+let currentAudio = null;
+let selectedL = null, selectedR = null;
+let matchMatchedPairs = [];
+let dictMode = false;
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function chime(freqs) {
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  freqs.forEach((f, idx) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = f;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    const t = audioCtx.currentTime + idx * 0.09;
+    osc.start(t);
+    gain.gain.setValueAtTime(0.14, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+    osc.stop(t + 0.2);
+  });
+}
+
+function toggleDictMode() {
+  dictMode = !dictMode;
+  document.body.classList.toggle("dict-mode-on", dictMode);
+  const btn = document.getElementById("dictBtn");
+  btn.classList.toggle("active", dictMode);
+  btn.textContent = dictMode ? "📖 Tra từ: BẬT" : "📖 Tra từ: TẮT";
+}
+
+function toggleHeader() {
+  const h = document.getElementById("topInfoBar");
+  h.classList.toggle("hidden");
+  document.body.classList.toggle("header-hidden", h.classList.contains("hidden"));
+  document.getElementById("toggleHeaderBtn").textContent = h.classList.contains("hidden") ? "🔽" : "🔼";
+  setTimeout(resizeCanvas, 300);
+}
+
+const penCanvas = document.getElementById("penCanvas");
+const ctx = penCanvas.getContext("2d");
+window.isPenActive = false;
+let isDrawing = false;
+
+function resizeCanvas() {
+  penCanvas.width = window.innerWidth;
+  penCanvas.height = window.innerHeight;
+  const svg = document.getElementById("match-svg");
+  if (svg) {
+    svg.innerHTML = "";
+    matchMatchedPairs.forEach(p => drawSvgLine(p.l, p.r, true));
+  }
+}
+window.addEventListener("resize", resizeCanvas);
+function togglePen() {
+  window.isPenActive = !window.isPenActive;
+  penCanvas.classList.toggle("active", window.isPenActive);
+  document.getElementById("penBtn").classList.toggle("active", window.isPenActive);
+}
+function clearCanvas() { ctx.clearRect(0, 0, penCanvas.width, penCanvas.height); }
+penCanvas.addEventListener("pointerdown", e => { if (!window.isPenActive) return; isDrawing = true; ctx.beginPath(); ctx.moveTo(e.clientX, e.clientY); });
+penCanvas.addEventListener("pointermove", e => { if (!isDrawing || !window.isPenActive) return; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#2563eb"; ctx.lineTo(e.clientX, e.clientY); ctx.stroke(); });
+window.addEventListener("pointerup", () => isDrawing = false);
+
+function playCardAudio(src) {
+  if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+  currentAudio = new Audio(src);
+  currentAudio.play().catch(e => console.warn(e));
+}
+
+function initRound(rIdx) {
+  currentRound = rIdx;
+  document.getElementById("roundBtn0").classList.toggle("active", rIdx === 0);
+  document.getElementById("roundBtn1").classList.toggle("active", rIdx === 1);
+
+  clearInterval(timerInterval);
+  timerInterval = null;
+  matched = 0; errors = 0; seconds = 0;
+  selectedL = null; selectedR = null; matchMatchedPairs = [];
+  document.getElementById("timer").innerHTML = "⏱ 0s";
+  updateScoreboard();
+  renderMatchBoard(ROUNDS[rIdx]);
+  resizeCanvas();
+}
+
+function updateScoreboard() {
+  const total = ROUNDS[currentRound].length;
+  document.getElementById("score").innerHTML = `✅ ${matched}/${total} &nbsp;|&nbsp; ❌ ${errors}`;
+}
+
+function renderMatchBoard(pairs) {
+  const colLeft = document.getElementById("col-left");
+  const colRight = document.getElementById("col-right");
+  document.getElementById("match-svg").innerHTML = "";
+  colLeft.innerHTML = ""; colRight.innerHTML = "";
+
+  const leftItems = pairs.map((p, i) => ({ id: i, text: p.en, audio: p.audio })).sort(() => Math.random() - 0.5);
+  const rightItems = pairs.map((p, i) => ({ id: i, text: p.vi })).sort(() => Math.random() - 0.5);
+
+  leftItems.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "match-card";
+    card.innerHTML = window.wrapClickableWords(item.text);
+    card.dataset.id = item.id;
+    card.dataset.type = "L";
+    card.dataset.audio = item.audio;
+    // Prevent default dict click unless dictMode is ON
+    card.querySelectorAll(".word").forEach(w => { w.dataset.noDict = "1"; });
+    card.onclick = (e) => {
+      if (dictMode) {
+        const w = e.target.closest(".word");
+        if (w) window.openGlobalDict(w.dataset.word || w.textContent);
+        return;
+      }
+      handleMatchClick(card);
+    };
+    colLeft.appendChild(card);
+  });
+
+  rightItems.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "match-card";
+    card.textContent = item.text;
+    card.dataset.id = item.id;
+    card.dataset.type = "R";
+    card.onclick = () => handleMatchClick(card);
+    colRight.appendChild(card);
+  });
+}
+
+function handleMatchClick(card) {
+  if (card.classList.contains("correct")) return;
+  if (!timerInterval) {
+    timerInterval = setInterval(() => { seconds++; document.getElementById("timer").innerHTML = `⏱ ${seconds}s`; }, 1000);
+  }
+  if (card.dataset.type === "L") {
+    playCardAudio(card.dataset.audio);
+    if (selectedL) selectedL.classList.remove("selected");
+    if (selectedL === card) { selectedL = null; return; }
+    selectedL = card;
+  } else {
+    if (selectedR) selectedR.classList.remove("selected");
+    if (selectedR === card) { selectedR = null; return; }
+    selectedR = card;
+  }
+  card.classList.add("selected");
+  if (selectedL && selectedR) checkMatchLine();
+}
+
+function checkMatchLine() {
+  const cL = selectedL, cR = selectedR;
+  const total = ROUNDS[currentRound].length;
+  document.getElementById("col-left").style.pointerEvents = "none";
+  document.getElementById("col-right").style.pointerEvents = "none";
+
+  if (cL.dataset.id === cR.dataset.id) {
+    matched++;
+    matchMatchedPairs.push({ l: cL, r: cR });
+    updateScoreboard();
+    cL.classList.remove("selected"); cR.classList.remove("selected");
+    cL.classList.add("correct"); cR.classList.add("correct");
+    drawSvgLine(cL, cR, true);
+    chime([523.25, 659.25]);
+    showNotice("Chính xác! 🌟", "#10b981");
+
+    setTimeout(() => {
+      selectedL = null; selectedR = null;
+      document.getElementById("col-left").style.pointerEvents = "all";
+      document.getElementById("col-right").style.pointerEvents = "all";
+      if (matched === total) {
+        clearInterval(timerInterval);
+        chime([523.25, 659.25, 783.99, 1046.5]);
+        showNotice(`🎉 Hoàn thành Vòng ${currentRound + 1} trong ${seconds}s!`, "#4361ee");
+      }
+    }, 450);
+  } else {
+    errors++;
+    updateScoreboard();
+    cL.classList.add("wrong"); cR.classList.add("wrong");
+    const lineId = drawSvgLine(cL, cR, false);
+    chime([220, 180]);
+    showNotice("Chưa khớp! Thử lại nhé 😢", "#ef4444");
+
+    setTimeout(() => {
+      cL.classList.remove("wrong", "selected");
+      cR.classList.remove("wrong", "selected");
+      const line = document.getElementById(lineId);
+      if (line) line.remove();
+      selectedL = null; selectedR = null;
+      document.getElementById("col-left").style.pointerEvents = "all";
+      document.getElementById("col-right").style.pointerEvents = "all";
+    }, 750);
+  }
+}
+
+function drawSvgLine(el1, el2, isCorrect) {
+  const svg = document.getElementById("match-svg");
+  const svgRect = svg.getBoundingClientRect();
+  const r1 = el1.getBoundingClientRect();
+  const r2 = el2.getBoundingClientRect();
+  const x1 = r1.right - svgRect.left;
+  const y1 = r1.top + r1.height / 2 - svgRect.top;
+  const x2 = r2.left - svgRect.left;
+  const y2 = r2.top + r2.height / 2 - svgRect.top;
+  const cx1 = x1 + (x2 - x1) / 2;
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  const id = `line-${Date.now()}-${Math.random()}`;
+  path.setAttribute("id", id);
+  path.setAttribute("d", `M ${x1} ${y1} C ${cx1} ${y1}, ${cx1} ${y2}, ${x2} ${y2}`);
+  path.setAttribute("class", `connecting-line ${isCorrect ? "line-correct" : "line-wrong"}`);
+  svg.appendChild(path);
+  return id;
+}
+
+function showNotice(text, bgColor) {
+  const n = document.getElementById("bottomNotice");
+  n.textContent = text; n.style.backgroundColor = bgColor; n.style.display = "block";
+  setTimeout(() => n.classList.add("show"), 10);
+  setTimeout(() => {
+    n.classList.remove("show");
+    setTimeout(() => n.style.display = "none", 260);
+  }, 1100);
+}
+
+initRound(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sort AM / IS / ARE – Present Simple of 'to be'</title>
+  <link rel="stylesheet" href="dict_runtime.css">
+  <style>
+    :root {
+      --bg-color: #f4f7fe;
+      --primary: #4e73df;
+      --primary-gradient: linear-gradient(135deg, #4e73df 0%, #834d9b 100%);
+      --am-bg: #e3f2fd;
+      --is-bg: #fff9c4;
+      --are-bg: #e8f5e9;
+      --text-main: #333;
+      --correct-color: #28a745;
+      --wrong-color: #dc3545;
+      --border-radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
+    body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+    .header {
+      background: var(--primary-gradient); color: white; padding: 14px 60px 14px 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .header h1 { font-size: 1.45rem; font-weight: 800; }
+    .stats { display: flex; gap: 10px; align-items: center; font-size: 1rem; font-weight: 700; flex-wrap: wrap; }
+    .btn-header {
+      background: rgba(255, 255, 255, 0.22); color: white; border: 2px solid white;
+      padding: 6px 14px; border-radius: 20px; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-header.active { background: #fff; color: var(--primary); }
+    .timer { background: rgba(255,255,255,0.22); padding: 6px 14px; border-radius: 20px; }
+
+    .btn-toggle-header {
+      position: fixed; top: 12px; right: 12px; z-index: 1000; background: rgba(255,255,255,0.95);
+      color: var(--primary); border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2); font-size: 1.1rem;
+    }
+    .header.hidden { display: none !important; }
+
+    .container { padding: 18px; flex: 1; display: flex; flex-direction: column; gap: 16px; max-width: 1300px; margin: 0 auto; width: 100%; }
+
+    .progress-container { width: 100%; background: #e0e0e0; height: 18px; border-radius: 10px; overflow: hidden; position: relative; }
+    .progress-bar { height: 100%; background: var(--correct-color); width: 0%; transition: width 0.4s ease; }
+    .progress-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.8rem; font-weight: 800; color: #1e293b; }
+
+    .word-pool {
+      background: white; border-radius: var(--border-radius); padding: 18px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.05); display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+      min-height: 110px; border: 2px dashed #cbd5e1;
+    }
+
+    .sort-word {
+      background: #f8f9fc; border: 2px solid #cbd5e1; padding: 8px 16px; border-radius: 24px;
+      font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+      display: inline-flex; flex-direction: column; align-items: center;
+    }
+    .sort-word:hover { transform: scale(1.06); box-shadow: 0 5px 12px rgba(0,0,0,0.12); }
+    .sort-word.selected { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.08); }
+    .sort-word.correct { background: var(--correct-color); color: white; border-color: var(--correct-color); }
+    .sort-word.wrong { background: var(--wrong-color); color: white; border-color: var(--wrong-color); }
+    .word-vi { display: none; font-size: 0.78rem; margin-top: 2px; font-weight: 600; }
+    .sort-word.selected .word-vi { display: block; color: #fde047; }
+    .sort-word.correct .word-vi { display: block; color: rgba(255,255,255,0.95); }
+
+    .categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; flex: 1; }
+    .category-box {
+      background: white; border-radius: var(--border-radius); box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+      padding: 18px; display: flex; flex-direction: column; cursor: pointer; border: 3px solid transparent; transition: 0.2s;
+    }
+    .body-selecting .category-box:hover { transform: scale(1.02); border-style: dashed; border-color: var(--primary); }
+    .cat-am { background: var(--am-bg); }
+    .cat-is { background: var(--is-bg); }
+    .cat-are { background: var(--are-bg); }
+    .category-title { text-align: center; font-size: 1.35rem; font-weight: 900; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid rgba(0,0,0,0.08); }
+    .category-sub { text-align: center; font-size: 0.9rem; color: #475569; margin-bottom: 12px; font-weight: 600; }
+    .category-content { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; min-height: 160px; }
+
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+    .anim-shake { animation: shake 0.35s; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 9000; backdrop-filter: blur(4px); }
+    .modal { background: white; padding: 34px; border-radius: 22px; text-align: center; max-width: 420px; width: 92%; }
+    .modal h2 { font-size: 2rem; color: var(--primary); margin-bottom: 8px; }
+    .stars { font-size: 1.9rem; margin: 12px 0; }
+    .btn-check { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 25px; font-size: 1rem; font-weight: 800; cursor: pointer; }
+
+    @media (max-width: 900px) { .categories { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<button id="toggleHeaderBtn" class="btn-toggle-header" onclick="toggleHeader()">🔼</button>
+
+<div class="header" id="mainHeader">
+  <a href="../index.html" class="global-home-btn">🏠 Ngữ pháp &amp; Bài tập</a>
+  <h1>🎯 Sort: Chủ ngữ đi với AM / IS / ARE</h1>
+  <div class="stats">
+    <button class="btn-header" id="dictModeBtn" onclick="toggleDictMode()">📖 Tra từ: TẮT</button>
+    <button class="btn-header" onclick="initGame()">🔄 Chơi lại</button>
+    <div style="background:#fff; color:#1e293b; padding:5px 12px; border-radius:20px;">
+      <span style="color:#16a34a;">✔ <span id="correctText">0</span></span> &nbsp;|&nbsp;
+      <span style="color:#dc2626;">✖ <span id="wrongText">0</span></span>
+    </div>
+    <div class="timer">⏱ <span id="timerText">00:00</span></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="progress-text"><span id="progressCount">0</span> / <span id="totalCount">0</span></div>
+  </div>
+
+  <div class="word-pool" id="wordPool"></div>
+
+  <div class="categories">
+    <div class="category-box cat-am" onclick="selectCategory('am')">
+      <div class="category-title">🟦 AM</div>
+      <div class="category-sub">Dùng với ngôi thứ nhất số ít (I)</div>
+      <div class="category-content" id="cat-am"></div>
+    </div>
+    <div class="category-box cat-is" onclick="selectCategory('is')">
+      <div class="category-title">🟨 IS</div>
+      <div class="category-sub">He / She / It / Tên riêng &amp; Danh từ số ít</div>
+      <div class="category-content" id="cat-is"></div>
+    </div>
+    <div class="category-box cat-are" onclick="selectCategory('are')">
+      <div class="category-title">🟩 ARE</div>
+      <div class="category-sub">You / We / They &amp; Danh từ số nhiều</div>
+      <div class="category-content" id="cat-are"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="resultModal">
+  <div class="modal">
+    <h2 id="modalTitle">Tuyệt vời!</h2>
+    <div class="stars" id="modalStars">⭐⭐⭐⭐⭐</div>
+    <div style="font-size:1.1rem; margin-bottom:20px;">
+      Đúng: <strong id="modalScore"></strong> | Sai: <strong id="modalWrong"></strong><br>
+      Thời gian: <strong id="modalTime"></strong>
+    </div>
+    <button class="btn-check" onclick="initGame(); closeResultModal()">🔄 Chơi lại</button>
+    <a href="../index.html" class="btn-check" style="text-decoration:none; display:inline-block; margin-left:8px; background:#16a34a;">🏠 Về trang chủ</a>
+  </div>
+</div>
+
+<script src="to_be_dictionary.js"></script>
+<script src="dict_runtime.js"></script>
+<script>
+const rawData = [
+  // AM
+  { text: "I", type: "am", vi: "tôi" },
+  { text: "I (excited)", type: "am", vi: "tôi (hào hứng)" },
+  { text: "I (British)", type: "am", vi: "tôi (người Anh)" },
+  // IS
+  { text: "he", type: "is", vi: "anh ấy" },
+  { text: "she", type: "is", vi: "cô ấy" },
+  { text: "it", type: "is", vi: "nó (vật, thời tiết, giờ)" },
+  { text: "your name", type: "is", vi: "tên của bạn (số ít)" },
+  { text: "this suitcase", type: "is", vi: "chiếc va li này (số ít)" },
+  { text: "Sally", type: "is", vi: "Sally (1 người)" },
+  { text: "Peter", type: "is", vi: "Peter (1 người)" },
+  { text: "Francesca", type: "is", vi: "Francesca (1 người)" },
+  { text: "the table", type: "is", vi: "cái bàn (số ít)" },
+  { text: "the trip", type: "is", vi: "chuyến đi (số ít)" },
+  { text: "our dog", type: "is", vi: "con chó của chúng tôi (số ít)" },
+  { text: "London", type: "is", vi: "thủ đô Luân Đôn (1 thành phố)" },
+  { text: "my father", type: "is", vi: "bố của tôi (1 người)" },
+  // ARE
+  { text: "you", type: "are", vi: "bạn / các bạn" },
+  { text: "we", type: "are", vi: "chúng tôi" },
+  { text: "they", type: "are", vi: "họ / chúng" },
+  { text: "your children", type: "are", vi: "các con của bạn (số nhiều)" },
+  { text: "your friends", type: "are", vi: "những người bạn của bạn (số nhiều)" },
+  { text: "David and Molly", type: "are", vi: "David và Molly (2 người)" },
+  { text: "the chairs", type: "are", vi: "những chiếc ghế (số nhiều)" },
+  { text: "these cars", type: "are", vi: "những chiếc xe này (số nhiều)" },
+  { text: "his eyes", type: "are", vi: "đôi mắt của nó (số nhiều)" }
+];
+
+let selectedWordObj = null;
+let timerInterval = null, secondsElapsed = 0;
+let correctCount = 0, wrongCount = 0;
+let dictMode = false;
+const TOTAL = rawData.length;
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration, vol = 0.12) {
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start();
+  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function toggleDictMode() {
+  dictMode = !dictMode;
+  const btn = document.getElementById("dictModeBtn");
+  btn.classList.toggle("active", dictMode);
+  btn.textContent = dictMode ? "📖 Tra từ: BẬT" : "📖 Tra từ: TẮT";
+}
+
+function toggleHeader() {
+  const h = document.getElementById("mainHeader");
+  h.classList.toggle("hidden");
+  document.getElementById("toggleHeaderBtn").textContent = h.classList.contains("hidden") ? "🔽" : "🔼";
+}
+
+function initGame() {
+  const shuffled = [...rawData].sort(() => Math.random() - 0.5);
+  correctCount = 0; wrongCount = 0; selectedWordObj = null;
+  document.body.classList.remove("body-selecting");
+  document.getElementById("wordPool").innerHTML = "";
+  document.getElementById("cat-am").innerHTML = "";
+  document.getElementById("cat-is").innerHTML = "";
+  document.getElementById("cat-are").innerHTML = "";
+  document.getElementById("totalCount").innerText = TOTAL;
+  updateProgress();
+
+  shuffled.forEach(item => {
+    const el = document.createElement("div");
+    el.className = "sort-word";
+    el.dataset.type = item.type;
+    el.dataset.text = item.text;
+    el.innerHTML = `<span>${item.text}</span><span class="word-vi">${item.vi}</span>`;
+    el.onclick = () => handleWordClick(el);
+    document.getElementById("wordPool").appendChild(el);
+  });
+
+  clearInterval(timerInterval);
+  secondsElapsed = 0;
+  document.getElementById("timerText").innerText = "00:00";
+  timerInterval = setInterval(() => {
+    secondsElapsed++;
+    const m = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
+    const s = String(secondsElapsed % 60).padStart(2, "0");
+    document.getElementById("timerText").innerText = `${m}:${s}`;
+  }, 1000);
+}
+
+function handleWordClick(el) {
+  if (dictMode) {
+    const lookup = el.dataset.text.replace(/\(.*?\)/g, "").trim();
+    const firstWord = lookup.split(/\s+/)[0];
+    window.openGlobalDict(lookup in window.TO_BE_DICTIONARY ? lookup : firstWord);
+    return;
+  }
+  if (el.parentElement.id !== "wordPool") return;
+
+  window.speakEnglishWord(el.dataset.text.replace(/[()]/g, ""));
+  document.querySelectorAll(".sort-word").forEach(w => w.classList.remove("selected"));
+  if (selectedWordObj === el) {
+    selectedWordObj = null;
+    document.body.classList.remove("body-selecting");
+    return;
+  }
+  el.classList.add("selected");
+  selectedWordObj = el;
+  document.body.classList.add("body-selecting");
+}
+
+function selectCategory(catType) {
+  if (!selectedWordObj) return;
+  const wordEl = selectedWordObj;
+  const target = document.getElementById(`cat-${catType}`);
+
+  if (wordEl.dataset.type === catType) {
+    playTone(600, "sine", 0.12);
+    setTimeout(() => playTone(820, "sine", 0.18), 90);
+    wordEl.classList.remove("selected");
+    wordEl.classList.add("correct");
+    target.appendChild(wordEl);
+    correctCount++;
+    updateProgress();
+  } else {
+    playTone(230, "sawtooth", 0.25, 0.08);
+    wrongCount++;
+    const box = document.querySelector(`.cat-${catType}`);
+    box.classList.add("anim-shake");
+    wordEl.classList.add("wrong", "anim-shake");
+    updateProgress();
+    setTimeout(() => {
+      box.classList.remove("anim-shake");
+      wordEl.classList.remove("wrong", "anim-shake", "selected");
+    }, 650);
+  }
+  selectedWordObj = null;
+  document.body.classList.remove("body-selecting");
+}
+
+function updateProgress() {
+  document.getElementById("progressCount").innerText = correctCount;
+  document.getElementById("progressBar").style.width = `${(correctCount / TOTAL) * 100}%`;
+  document.getElementById("correctText").innerText = correctCount;
+  document.getElementById("wrongText").innerText = wrongCount;
+  if (correctCount === TOTAL) endGame();
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  setTimeout(() => {
+    document.getElementById("resultModal").style.display = "flex";
+    document.getElementById("modalScore").innerText = `${correctCount}/${TOTAL}`;
+    document.getElementById("modalWrong").innerText = wrongCount;
+    document.getElementById("modalTime").innerText = document.getElementById("timerText").innerText;
+    const stars = wrongCount === 0 ? 5 : wrongCount <= 3 ? 4 : 3;
+    document.getElementById("modalStars").innerText = "⭐".repeat(stars);
+    playTone(523.25, "sine", 0.2);
+    setTimeout(() => playTone(659.25, "sine", 0.2), 180);
+    setTimeout(() => playTone(783.99, "sine", 0.35), 360);
+  }, 400);
+}
+
+function closeResultModal() { document.getElementById("resultModal").style.display = "none"; }
+
+initGame();
+</script>
+</body>
+</html>

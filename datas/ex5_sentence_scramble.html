@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sentence Scramble – Present Simple of 'to be'</title>
+  <link rel="stylesheet" href="dict_runtime.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-hover: #3a0ca3;
+      --secondary: #4cc9f0;
+      --success: #2ecc71;
+      --danger: #e74c3c;
+      --card-bg: #ffffff;
+      --text-main: #2b2d42;
+      --text-muted: #64748b;
+      --glass-bg: rgba(255, 255, 255, 0.9);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      margin: 0; background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+      padding: 15px 10px 125px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; color: var(--text-main);
+    }
+    .top-nav {
+      width: 95%; max-width: 1050px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .container {
+      background: var(--card-bg); margin: 14px auto; padding: 28px 22px; width: 95%; max-width: 1050px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.07); border-radius: 24px; text-align: center;
+    }
+    .title-header { font-size: 26px; color: var(--danger); margin: 0 0 18px; font-weight: 800; text-transform: uppercase; }
+    .quick-tools { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+    .btn-quick {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 50px;
+      background: #f1f5f9; color: var(--primary); font-weight: 700; font-size: 15px; border: 1px solid #cbd5e1;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-quick:hover { background: #e0e7ff; transform: translateY(-2px); }
+    .btn-quick.dict-active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    #drop-area, #word-bank {
+      display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+      margin: 14px auto; padding: 18px; width: 100%; border-radius: 16px; gap: 10px;
+    }
+    #drop-area { min-height: 105px; background: #f8fafc; border: 3px dashed var(--primary); }
+    #drop-area.has-content { border: 3px solid var(--primary); background: #fff; }
+    .drop-empty-hint { color: var(--text-muted); font-style: italic; font-size: 17px; pointer-events: none; }
+    #word-bank { min-height: 75px; padding: 8px; }
+
+    .tile-word {
+      background: #fff; border: 2px solid var(--primary); border-radius: 12px;
+      padding: 10px 20px; font-size: 21px; font-weight: 800; color: var(--primary);
+      cursor: pointer; user-select: none; transition: 0.18s; box-shadow: 0 4px 10px rgba(67, 97, 238, 0.1);
+    }
+    .tile-word:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+    .tile-word.used { background: #e2e8f0; color: #94a3b8; border-color: #cbd5e1; pointer-events: none; box-shadow: none; }
+    body.dict-mode-on .tile-word { border-style: dashed; border-color: #0284c7; color: #0284c7; }
+
+    #result { font-size: 20px; font-weight: 800; margin-top: 16px; min-height: 36px; line-height: 1.6; }
+    .score-summary { margin-top: 18px; font-size: 20px; line-height: 1.8; }
+
+    footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--glass-bg); backdrop-filter: blur(12px);
+      padding: 12px 20px; z-index: 1010; box-shadow: 0 -4px 15px rgba(0,0,0,0.05); border-top: 1px solid rgba(0,0,0,0.05);
+    }
+    .progress-container { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: rgba(0,0,0,0.06); }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--secondary), var(--primary)); transition: width 0.4s; }
+    .footer-content { display: flex; justify-content: space-between; align-items: center; max-width: 1120px; margin: 0 auto; flex-wrap: wrap; gap: 12px; }
+    .audio-controls { display: flex; gap: 10px; align-items: center; background: #fff; padding: 6px 12px; border-radius: 50px; border: 1px solid #e2e8f0; }
+    .audio-controls input[type="range"] { width: 60px; accent-color: var(--primary); cursor: pointer; }
+    .stats-bar { display: flex; gap: 10px; font-size: 15px; font-weight: 700; }
+    .stats-pill { background: #fff; padding: 6px 14px; border-radius: 50px; border: 1px solid #e2e8f0; }
+    .footer-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .footer-btn { padding: 10px 18px; font-size: 14px; border-radius: 50px; border: 1px solid #e2e8f0; cursor: pointer; background: #fff; font-weight: 800; }
+    .btn-check-main { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-ans-main { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9990; backdrop-filter: blur(4px); }
+    #trans-popup {
+      display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: #fff; padding: 30px; border-radius: 22px; z-index: 9991; width: 90%; max-width: 560px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    #trans-popup.show { display: block; }
+
+    @media (max-width: 768px) {
+      .tile-word { font-size: 16px; padding: 8px 13px; }
+      .title-header { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-nav">
+  <a href="../index.html" class="global-home-btn">🏠 Ngữ pháp &amp; Bài tập</a>
+  <span style="font-size:14px; color:#475569; font-weight:700;">💡 Bật "📖 Tra từ" để bấm từng thẻ từ xem từ điển &amp; nghe phát âm</span>
+</div>
+
+<div class="container">
+  <div class="title-header">🧩 Sentence Scramble – Ghép câu chuẩn với ‘to be’</div>
+
+  <div class="quick-tools">
+    <button type="button" class="btn-quick" onclick="playCurrentAudio()">🔊 Nghe câu (Kokoro)</button>
+    <button type="button" class="btn-quick" onclick="showTranslation()">🇻🇳 Dịch nghĩa</button>
+    <button type="button" class="btn-quick" onclick="showHint()">💡 Gợi ý</button>
+    <button type="button" class="btn-quick" id="dictToggleBtn" onclick="toggleDictMode()">📖 Tra từ: TẮT</button>
+  </div>
+
+  <div id="drop-area">
+    <div class="drop-empty-hint">Chạm vào các thẻ từ bên dưới để ghép thành câu đúng...</div>
+  </div>
+
+  <div id="word-bank"></div>
+
+  <div id="result"></div>
+  <div class="score-summary" id="summary"></div>
+</div>
+
+<footer>
+  <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="footer-content">
+    <div class="audio-controls">
+      <span>🔊</span><input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1">
+      <span>⚡</span><input type="range" id="speedSlider" min="0.5" max="1.8" step="0.1" value="1">
+    </div>
+    <div class="stats-bar">
+      <div class="stats-pill">⏱ <span id="timerDisplay">0</span>s</div>
+      <div class="stats-pill" style="color:#16a34a;" id="progressDisplay">1 / 16</div>
+    </div>
+    <div class="footer-buttons">
+      <button class="footer-btn btn-check-main" id="main-action-btn" onclick="checkOrNext()">✔ Kiểm tra</button>
+      <button class="footer-btn" onclick="undoLast()">↺ Undo</button>
+      <button class="footer-btn" onclick="restart()">🔄 Chơi lại</button>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="mainOverlay" onclick="closePopup()"></div>
+<div id="trans-popup">
+  <div style="font-size:15px; color:#0284c7; font-weight:800; margin-bottom:10px;">Nghĩa tiếng Việt</div>
+  <div id="trans-vi" style="font-size:25px; font-weight:900; color:#4361ee; margin-bottom:14px;"></div>
+  <div id="trans-en" style="font-size:18px; color:#475569;"></div>
+  <button class="dict-btn btn-close" style="margin-top:20px;" onclick="closePopup()">✖ Đóng</button>
+</div>
+
+<script src="to_be_dictionary.js"></script>
+<script src="dict_runtime.js"></script>
+<script>
+const MASTER_SENTENCES = [
+  { audio: "../sounds/ex1_01.mp3", text: "Are you a teacher? Yes, I am.", vi: "Bạn có phải là giáo viên không? Vâng, đúng vậy." },
+  { audio: "../sounds/ex1_02.mp3", text: "Is your name Marcus? Yes, it is.", vi: "Tên của bạn là Marcus phải không? Vâng, đúng vậy." },
+  { audio: "../sounds/ex1_03.mp3", text: "Are your children here? No, they aren't.", vi: "Các con của bạn có ở đây không? Không, chúng không ở đây." },
+  { audio: "../sounds/ex1_04.mp3", text: "Is this your suitcase? No, it isn't.", vi: "Đây có phải va li của bạn không? Không, không phải." },
+  { audio: "../sounds/ex1_05.mp3", text: "Where are we? I think this is Oxford Street.", vi: "Chúng ta đang ở đâu? Tôi nghĩ đây là phố Oxford." },
+  { audio: "../sounds/ex1_07.mp3", text: "Are your friends from the UK? No, they are from the US.", vi: "Bạn của bạn đến từ Anh phải không? Không, họ đến từ Mỹ." },
+  { audio: "../sounds/ex1_10.mp3", text: "Are David and Molly here? Yes, they're next to the door.", vi: "David và Molly có ở đây không? Có, họ đang ở cạnh cửa." },
+  { audio: "../sounds/ex2_04.mp3", text: "Sheila's from Brighton.", vi: "Sheila đến từ Brighton." },
+  { audio: "../sounds/ex2_05.mp3", text: "The chairs aren't expensive.", vi: "Những chiếc ghế này không đắt." },
+  { audio: "../sounds/ex2_06.mp3", text: "I'm not British.", vi: "Tôi không phải là người Anh." },
+  { audio: "../sounds/ex2_07.mp3", text: "Clara's a good student.", vi: "Clara là một học sinh giỏi." },
+  { audio: "../sounds/g_04.mp3", text: "I love Sara and Jonas. They are my friends.", vi: "Tôi yêu quý Sara và Jonas. Họ là bạn của tôi." },
+  { audio: "../sounds/g_07.mp3", text: "Sally is a wonderful woman.", vi: "Sally là một người phụ nữ tuyệt vời." },
+  { audio: "../sounds/g_14.mp3", text: "Alex is from Ireland, and Sonia is from Spain.", vi: "Alex đến từ Ireland, và Sonia đến từ Tây Ban Nha." },
+  { audio: "../sounds/g_19.mp3", text: "What time is it? It's ten past four.", vi: "Mấy giờ rồi? Bây giờ là 4 giờ 10 phút." },
+  { audio: "../sounds/ex4_06.mp3", text: "We're from Italy.", vi: "Chúng tôi đến từ nước Ý." }
+];
+
+let currentIndex = 0;
+let score = 0;
+let seconds = 0;
+let solved = false;
+let dictMode = false;
+let currentAudio = null;
+
+const timerInt = setInterval(() => {
+  seconds++;
+  document.getElementById("timerDisplay").textContent = seconds;
+}, 1000);
+
+const volSlider = document.getElementById("volumeSlider");
+const speedSlider = document.getElementById("speedSlider");
+volSlider.addEventListener("input", () => { if (currentAudio) currentAudio.volume = parseFloat(volSlider.value); });
+speedSlider.addEventListener("input", () => { if (currentAudio) currentAudio.playbackRate = parseFloat(speedSlider.value); });
+
+function playCurrentAudio() {
+  if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+  currentAudio = new Audio(MASTER_SENTENCES[currentIndex].audio);
+  currentAudio.volume = parseFloat(volSlider.value);
+  currentAudio.playbackRate = parseFloat(speedSlider.value);
+  currentAudio.play().catch(e => console.warn(e));
+}
+
+function toggleDictMode() {
+  dictMode = !dictMode;
+  document.body.classList.toggle("dict-mode-on", dictMode);
+  const btn = document.getElementById("dictToggleBtn");
+  btn.classList.toggle("dict-active", dictMode);
+  btn.textContent = dictMode ? "📖 Tra từ: BẬT" : "📖 Tra từ: TẮT";
+}
+
+function loadSentence(idx) {
+  currentIndex = idx;
+  solved = false;
+  const item = MASTER_SENTENCES[idx];
+
+  document.getElementById("progressDisplay").textContent = `${idx + 1} / ${MASTER_SENTENCES.length}`;
+  document.getElementById("progressBar").style.width = `${(idx / MASTER_SENTENCES.length) * 100}%`;
+  document.getElementById("result").innerHTML = "";
+  document.getElementById("summary").innerHTML = "";
+  const actBtn = document.getElementById("main-action-btn");
+  actBtn.textContent = "✔ Kiểm tra";
+  actBtn.className = "footer-btn btn-check-main";
+
+  const dropArea = document.getElementById("drop-area");
+  dropArea.innerHTML = '<div class="drop-empty-hint">Chạm vào các thẻ từ bên dưới để ghép thành câu đúng...</div>';
+  dropArea.classList.remove("has-content");
+
+  const tokens = item.text.split(/\s+/);
+  const shuffled = tokens.map((tok, i) => ({ tok, id: i })).sort(() => Math.random() - 0.5);
+
+  const bank = document.getElementById("word-bank");
+  bank.innerHTML = "";
+
+  shuffled.forEach(obj => {
+    const el = document.createElement("span");
+    el.className = "tile-word";
+    el.textContent = obj.tok;
+    el.dataset.id = obj.id;
+    el.onclick = () => {
+      if (dictMode) {
+        window.openGlobalDict(obj.tok);
+        return;
+      }
+      if (solved || el.classList.contains("used")) return;
+      window.speakEnglishWord(obj.tok);
+      el.classList.add("used");
+      addTileToDrop(obj.tok, obj.id);
+    };
+    bank.appendChild(el);
+  });
+}
+
+function addTileToDrop(tok, id) {
+  const dropArea = document.getElementById("drop-area");
+  const hint = dropArea.querySelector(".drop-empty-hint");
+  if (hint) hint.remove();
+  dropArea.classList.add("has-content");
+
+  const el = document.createElement("span");
+  el.className = "tile-word";
+  el.textContent = tok;
+  el.dataset.id = id;
+  el.onclick = () => {
+    if (dictMode) {
+      window.openGlobalDict(tok);
+      return;
+    }
+    if (solved) return;
+    el.remove();
+    const bankTile = document.querySelector(`#word-bank .tile-word[data-id="${id}"]`);
+    if (bankTile) bankTile.classList.remove("used");
+    if (!dropArea.querySelector(".tile-word")) {
+      dropArea.classList.remove("has-content");
+      dropArea.innerHTML = '<div class="drop-empty-hint">Chạm vào các thẻ từ bên dưới để ghép thành câu đúng...</div>';
+    }
+  };
+  dropArea.appendChild(el);
+}
+
+function undoLast() {
+  if (solved) return;
+  const tiles = document.querySelectorAll("#drop-area .tile-word");
+  if (tiles.length > 0) tiles[tiles.length - 1].click();
+}
+
+function checkOrNext() {
+  if (!solved) {
+    const userWords = Array.from(document.querySelectorAll("#drop-area .tile-word")).map(e => e.textContent);
+    const userSentence = userWords.join(" ").trim();
+    const target = MASTER_SENTENCES[currentIndex].text;
+    const resEl = document.getElementById("result");
+
+    if (!userSentence) {
+      resEl.innerHTML = '<span style="color:#e74c3c;">Hãy ghép các từ trước khi kiểm tra!</span>';
+      return;
+    }
+
+    if (userSentence === target) {
+      solved = true;
+      score++;
+      playCurrentAudio();
+      resEl.innerHTML = `<span style="color:#16a34a;">✔ Chính xác!</span><br><div style="margin-top:8px;">${window.wrapClickableWords(target)}</div>`;
+      if (typeof confetti === "function") confetti({ particleCount: 65, spread: 70, origin: { y: 0.65 } });
+      const actBtn = document.getElementById("main-action-btn");
+      actBtn.textContent = currentIndex === MASTER_SENTENCES.length - 1 ? "🏁 Xem kết quả" : "Tiếp theo ➡";
+      actBtn.className = "footer-btn btn-ans-main";
+      document.getElementById("progressBar").style.width = `${((currentIndex + 1) / MASTER_SENTENCES.length) * 100}%`;
+    } else {
+      resEl.innerHTML = '<span style="color:#e74c3c;">✖ Chưa đúng trật tự, hãy thử lại hoặc bấm 💡 Gợi ý!</span>';
+    }
+  } else {
+    if (currentIndex < MASTER_SENTENCES.length - 1) {
+      loadSentence(currentIndex + 1);
+    } else {
+      finishGame();
+    }
+  }
+}
+
+function showHint() {
+  if (solved) return;
+  const targetTokens = MASTER_SENTENCES[currentIndex].text.split(/\s+/);
+  const currentTokens = Array.from(document.querySelectorAll("#drop-area .tile-word")).map(e => e.textContent);
+  let nextIdx = 0;
+  while (nextIdx < currentTokens.length && currentTokens[nextIdx] === targetTokens[nextIdx]) nextIdx++;
+  if (nextIdx >= targetTokens.length) return;
+  const neededWord = targetTokens[nextIdx];
+  const candidate = Array.from(document.querySelectorAll("#word-bank .tile-word:not(.used)")).find(e => e.textContent === neededWord);
+  if (candidate) {
+    window.speakEnglishWord(neededWord);
+    candidate.classList.add("used");
+    addTileToDrop(candidate.textContent, candidate.dataset.id);
+  }
+}
+
+function showTranslation() {
+  const item = MASTER_SENTENCES[currentIndex];
+  document.getElementById("trans-vi").textContent = item.vi;
+  document.getElementById("trans-en").innerHTML = window.wrapClickableWords(item.text);
+  document.getElementById("mainOverlay").style.display = "block";
+  document.getElementById("trans-popup").classList.add("show");
+}
+
+function closePopup() {
+  document.getElementById("mainOverlay").style.display = "none";
+  document.getElementById("trans-popup").classList.remove("show");
+}
+
+function finishGame() {
+  clearInterval(timerInt);
+  document.getElementById("drop-area").style.display = "none";
+  document.getElementById("word-bank").style.display = "none";
+  document.getElementById("result").innerHTML = "";
+  document.getElementById("summary").innerHTML = `
+    <h2 style="color:#4361ee; margin-bottom:12px;">🎉 Hoàn thành Sentence Scramble! 🎉</h2>
+    <p>Bạn đã hoàn thành <strong>${MASTER_SENTENCES.length}/${MASTER_SENTENCES.length}</strong> câu trong <strong>${seconds} giây</strong>.</p>
+    <div style="margin-top:22px;">
+      <button class="footer-btn btn-check-main" style="display:inline-block; padding:12px 28px;" onclick="restart()">🔄 Chơi lại</button>
+      <a href="ex6_matching.html" class="footer-btn btn-ans-main" style="display:inline-block; padding:12px 28px; text-decoration:none; margin-left:10px;">➡ Matching</a>
+    </div>
+  `;
+}
+
+function restart() {
+  document.getElementById("drop-area").style.display = "flex";
+  document.getElementById("word-bank").style.display = "flex";
+  score = 0; seconds = 0;
+  loadSentence(0);
+}
+
+loadSentence(0);
+</script>
+</body>
+</html>

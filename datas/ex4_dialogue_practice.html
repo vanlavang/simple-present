@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Exercise 4: Dialogue Practice (Sofie &amp; Dino) – Present Simple of 'to be'</title>
+  <link rel="stylesheet" href="dict_runtime.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #0ea5e9;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --bg: #eef2ff;
+      --card: #ffffff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: var(--bg); min-height: 100vh; padding: 18px 12px 45px; display: flex; flex-direction: column; align-items: center; }
+
+    .top-nav {
+      width: 100%; max-width: 980px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .audio-controls {
+      display: flex; gap: 12px; align-items: center; background: #fff;
+      padding: 6px 14px; border-radius: 999px; border: 1px solid #cbd5e1; font-size: 14px; font-weight: 700; color: #475569;
+    }
+    .audio-controls input[type="range"] { width: 70px; accent-color: var(--primary); cursor: pointer; }
+
+    .container {
+      width: 100%; max-width: 980px; background: var(--card); border-radius: 22px;
+      padding: 28px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+    }
+    .header-title {
+      background: linear-gradient(135deg, #4361ee, #3a0ca3); color: #fff;
+      text-align: center; padding: 14px; border-radius: 14px; font-size: 21px; font-weight: 800; margin-bottom: 14px;
+    }
+    .turn-meta {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0;
+    }
+    .turn-badge { font-weight: 800; color: #475569; font-size: 16px; }
+
+    .dialogue-card {
+      background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 18px;
+      padding: 24px 20px; font-size: 24px; line-height: 2; color: #1e293b; text-align: left;
+    }
+    .speaker-name {
+      display: inline-block; font-size: 15px; font-weight: 900; letter-spacing: 0.5px;
+      padding: 3px 12px; border-radius: 999px; margin-right: 8px; vertical-align: middle;
+    }
+    .speaker-sofie { background: #fce7f3; color: #be185d; }
+    .speaker-dino { background: #dbeafe; color: #1d4ed8; }
+
+    .gap-num { font-size: 14px; font-weight: 800; color: #64748b; margin-right: 2px; vertical-align: super; }
+    .blank-input {
+      font-size: 22px; font-weight: 800; color: #2563eb; text-align: center;
+      border: none; border-bottom: 4px solid #93c5fd; background: #ffffff;
+      padding: 1px 8px; margin: 0 4px; outline: none; border-radius: 6px 6px 0 0; transition: 0.2s;
+    }
+    .blank-input:focus { border-bottom-color: #2563eb; background: #eff6ff; }
+    .blank-input.correct { border-bottom-color: var(--success); color: var(--success); background: #f0fdf4; pointer-events: none; }
+    .blank-input.incorrect { border-bottom-color: var(--danger); color: var(--danger); background: #fef2f2; animation: shake 0.35s; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+    .buttons-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 22px 0 12px; }
+    .action-btn {
+      background: var(--primary); color: #fff; padding: 11px 20px; border-radius: 10px; border: none;
+      cursor: pointer; font-size: 16px; font-weight: 800; transition: 0.2s;
+    }
+    .action-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    #prevBtn { background: #64748b; }
+    #nextBtn { background: #0f766e; }
+    #hintBtn { background: #f59e0b; }
+    #showAnsBtn { background: #ef4444; }
+
+    #explanationBox {
+      display: none; margin-top: 14px; padding: 16px 18px; border-radius: 14px;
+      background: #f0f9ff; border-left: 5px solid #0284c7; font-size: 16px; color: #334155; line-height: 1.65;
+    }
+    .score-bar {
+      display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;
+      font-size: 16px; font-weight: 800; color: #475569; margin-top: 12px;
+    }
+    #feedbackPopup {
+      display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      z-index: 9000; padding: 14px 28px; border-radius: 16px; font-size: 20px; font-weight: 900; color: #fff;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25); pointer-events: none;
+    }
+    #feedbackPopup.correct { background: #22c55e; }
+    #feedbackPopup.incorrect { background: #ef4444; }
+
+    @media (max-width: 768px) {
+      .container { padding: 16px 12px; }
+      .dialogue-card { font-size: 19px; padding: 16px 12px; }
+      .blank-input { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-nav">
+  <a href="../index.html" class="global-home-btn">🏠 Ngữ pháp &amp; Bài tập</a>
+  <div class="audio-controls">
+    <span>🔊 <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1"></span>
+    <span>⚡ <input type="range" id="speedSlider" min="0.5" max="1.8" step="0.1" value="1"></span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="header-title">💬 Exercise 4: Dialogue – Sofie &amp; Dino (20 chỗ trống)</div>
+
+  <div id="gameBody">
+    <div class="turn-meta">
+      <span class="turn-badge" id="turnProgress">Lượt thoại 1 / 11</span>
+      <button type="button" class="speaker-pill-btn" onclick="playTurnAudio()">🔊 Nghe lượt thoại này (Kokoro)</button>
+    </div>
+
+    <div class="dialogue-card" id="dialogueCard"></div>
+    <div id="explanationBox"></div>
+
+    <div class="buttons-row">
+      <button class="action-btn" id="prevBtn" onclick="prevTurn()">⬅ Back</button>
+      <button class="action-btn" id="checkBtn" onclick="checkTurn()">✔ Check</button>
+      <button class="action-btn" id="hintBtn" onclick="giveHint()">💡 Hint</button>
+      <button class="action-btn" id="showAnsBtn" onclick="showAnswers()">👁 Show Answer</button>
+      <button class="action-btn" id="nextBtn" onclick="nextTurn()">Next ➡</button>
+    </div>
+
+    <div class="score-bar">
+      <span id="gapProgress">Đúng: 0 / 20 chỗ trống</span>
+      <span id="timerDisplay">⏱ 00:00</span>
+    </div>
+  </div>
+</div>
+
+<div id="feedbackPopup"></div>
+
+<script src="to_be_dictionary.js"></script>
+<script src="dict_runtime.js"></script>
+<script>
+const turns = [
+  {
+    audio: "../sounds/ex4_01.mp3",
+    speaker: "SOFIE",
+    segments: [
+      { t: "Hello. " },
+      { gap: 1, answers: ["Are"], primary: "Are" },
+      { t: " you from here?" }
+    ],
+    exp: "<strong>(1) Are</strong> — Dùng <em>you + are</em> trong câu hỏi: <em>Are you from here?</em>"
+  },
+  {
+    audio: "../sounds/ex4_02.mp3",
+    speaker: "DINO",
+    segments: [
+      { t: "No, we " },
+      { gap: 2, answers: ["aren't", "are not", "'re not"], primary: "aren't" },
+      { t: ". And you? " },
+      { gap: 3, answers: ["Are"], primary: "Are" },
+      { t: " you from here?" }
+    ],
+    exp: "<strong>(2) aren't / 're not / are not</strong> — Dùng <em>we + are</em>. Phủ định: <em>aren't</em> hoặc <em>'re not</em>.<br><strong>(3) Are</strong> — Dùng <em>you + are</em>."
+  },
+  {
+    audio: "../sounds/ex4_03.mp3",
+    speaker: "SOFIE",
+    segments: [
+      { t: "No, I" },
+      { gap: 4, answers: ["'m", "am"], primary: "'m" },
+      { t: " from France. My name" },
+      { gap: 5, answers: ["'s", "is"], primary: "'s" },
+      { t: " Sofie." }
+    ],
+    exp: "<strong>(4) 'm / am</strong> — <em>I + am = I'm</em>.<br><strong>(5) 's / is</strong> — <em>My name</em> = <em>it</em>, dùng <em>is</em> hoặc <em>'s</em> sau danh từ."
+  },
+  {
+    audio: "../sounds/ex4_04.mp3",
+    speaker: "DINO",
+    segments: [
+      { t: "Nice to meet you. I" },
+      { gap: 6, answers: ["'m", "am"], primary: "'m" },
+      { t: " Dino. And this " },
+      { gap: 7, answers: ["is"], primary: "is" },
+      { t: " Francesca." }
+    ],
+    exp: "<strong>(6) 'm / am</strong> — <em>I + am = I'm</em>.<br><strong>(7) is</strong> — Dùng <em>this/that + is</em> (không thêm <em>'s</em> sau từ tận cùng bằng <em>-s</em> như <em>this</em>)."
+  },
+  {
+    audio: "../sounds/ex4_05.mp3",
+    speaker: "SOFIE",
+    segments: [
+      { t: "Where " },
+      { gap: 8, answers: ["are"], primary: "are" },
+      { t: " you from?" }
+    ],
+    exp: "<strong>(8) are</strong> — Dùng <em>you + are</em> trong câu hỏi với <em>Where</em>."
+  },
+  {
+    audio: "../sounds/ex4_06.mp3",
+    speaker: "DINO",
+    segments: [
+      { t: "We" },
+      { gap: 9, answers: ["'re", "are"], primary: "'re" },
+      { t: " from Italy." }
+    ],
+    exp: "<strong>(9) 're / are</strong> — <em>We are = We're</em>."
+  },
+  {
+    audio: "../sounds/ex4_07.mp3",
+    speaker: "SOFIE",
+    segments: [
+      { gap: 10, answers: ["Are"], primary: "Are" },
+      { t: " you from Rome?" }
+    ],
+    exp: "<strong>(10) Are</strong> — Dùng <em>you + are</em>."
+  },
+  {
+    audio: "../sounds/ex4_08.mp3",
+    speaker: "DINO",
+    segments: [
+      { t: "No, we " },
+      { gap: 11, answers: ["aren't", "are not", "'re not"], primary: "aren't" },
+      { t: ". We" },
+      { gap: 12, answers: ["'re", "are"], primary: "'re" },
+      { t: " from the north of Italy. I" },
+      { gap: 13, answers: ["'m", "am"], primary: "'m" },
+      { t: " from Torino, and Francesca" },
+      { gap: 14, answers: ["'s", "is"], primary: "'s" },
+      { t: " from Milano." }
+    ],
+    exp: "<strong>(11) aren't / 're not / are not</strong> · <strong>(12) 're / are</strong> (<em>We + are</em>) · <strong>(13) 'm / am</strong> (<em>I + am</em>) · <strong>(14) 's / is</strong> (<em>Francesca = she + is</em>, dùng được <em>'s</em> sau tên riêng)."
+  },
+  {
+    audio: "../sounds/ex4_09.mp3",
+    speaker: "SOFIE",
+    segments: [
+      { gap: 15, answers: ["Are"], primary: "Are" },
+      { t: " you here on holiday?" }
+    ],
+    exp: "<strong>(15) Are</strong> — Dùng <em>you + are</em>."
+  },
+  {
+    audio: "../sounds/ex4_10.mp3",
+    speaker: "DINO",
+    segments: [
+      { t: "No, we " },
+      { gap: 16, answers: ["aren't", "are not", "'re not"], primary: "aren't" },
+      { t: ". It" },
+      { gap: 17, answers: ["'s", "is"], primary: "'s" },
+      { t: " a study trip. This " },
+      { gap: 18, answers: ["is"], primary: "is" },
+      { t: " a beautiful place." }
+    ],
+    exp: "<strong>(16) aren't / 're not / are not</strong> · <strong>(17) 's / is</strong> (<em>It + is = It's</em>) · <strong>(18) is</strong> (<em>This + is</em>, không dùng <em>'s</em> sau <em>this</em>)."
+  },
+  {
+    audio: "../sounds/ex4_11.mp3",
+    speaker: "SOFIE & DINO",
+    segments: [
+      { t: "SOFIE: Yes, it " },
+      { gap: 19, answers: ["is"], primary: "is" },
+      { t: ". " },
+      { gap: 20, answers: ["Is"], primary: "Is" },
+      { t: " the trip nice? — DINO: Very nice." }
+    ],
+    exp: "<strong>(19) is</strong> — KHÔNG dùng dạng rút gọn (<em>*Yes, it's</em>) trong câu trả lời ngắn khẳng định!<br><strong>(20) Is</strong> — <em>The trip</em> = <em>it</em>, nên câu hỏi dùng <em>Is</em>."
+  }
+];
+
+let currentTurn = 0;
+let savedValues = turns.map(t => t.segments.filter(s => s.gap).map(() => ""));
+let solvedGaps = new Set();
+let seconds = 0;
+const timerInt = setInterval(() => {
+  seconds++;
+  const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const s = String(seconds % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = `⏱ ${m}:${s}`;
+}, 1000);
+
+let currentAudio = null;
+const volSlider = document.getElementById("volumeSlider");
+const speedSlider = document.getElementById("speedSlider");
+volSlider.addEventListener("input", () => { if (currentAudio) currentAudio.volume = parseFloat(volSlider.value); });
+speedSlider.addEventListener("input", () => { if (currentAudio) currentAudio.playbackRate = parseFloat(speedSlider.value); });
+
+function stopTurnAudio() { if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; } }
+function playTurnAudio() {
+  stopTurnAudio();
+  currentAudio = new Audio(turns[currentTurn].audio);
+  currentAudio.volume = parseFloat(volSlider.value);
+  currentAudio.playbackRate = parseFloat(speedSlider.value);
+  currentAudio.play().catch(e => console.warn(e));
+}
+
+function normalize(val) {
+  return String(val || "")
+    .replace(/[’‘]/g, "'")
+    .trim()
+    .replace(/[.?!]+$/, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function escapeAttr(val) {
+  return String(val || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function getGapSegment(turnIdx, gapId) {
+  return turns[turnIdx].segments.find(s => s.gap === gapId);
+}
+
+function renderTurn(idx) {
+  currentTurn = idx;
+  const t = turns[idx];
+  document.getElementById("turnProgress").textContent = `Lượt thoại ${idx + 1} / ${turns.length}`;
+  document.getElementById("prevBtn").disabled = (idx === 0);
+  document.getElementById("nextBtn").textContent = (idx === turns.length - 1) ? "Finish 🏁" : "Next ➡";
+
+  const speakerClass = t.speaker.includes("SOFIE") ? "speaker-sofie" : "speaker-dino";
+  let html = `<span class="speaker-name ${speakerClass}">${t.speaker}</span> `;
+  let gLocal = 0;
+  t.segments.forEach(seg => {
+    if (seg.gap) {
+      const val = savedValues[idx][gLocal] || "";
+      const isSolved = solvedGaps.has(seg.gap);
+      const w = Math.max(7, seg.primary.length + 3);
+      html += `<span class="gap-num">(${seg.gap})</span><input type="text" class="blank-input ${isSolved ? "correct" : ""}" data-gap="${seg.gap}" data-local="${gLocal}" data-primary="${escapeAttr(seg.primary)}" value="${escapeAttr(val)}" ${isSolved ? "disabled" : ""} style="width:${w}ch;" autocomplete="off" />`;
+      gLocal++;
+    } else {
+      html += window.wrapClickableWords(seg.t);
+    }
+  });
+
+  const card = document.getElementById("dialogueCard");
+  card.innerHTML = html;
+
+  const expBox = document.getElementById("explanationBox");
+  const allSolvedHere = t.segments.filter(s => s.gap).every(s => solvedGaps.has(s.gap));
+  if (allSolvedHere) {
+    expBox.innerHTML = `<strong>💡 Giải thích:</strong><br>${t.exp}`;
+    expBox.style.display = "block";
+  } else {
+    expBox.style.display = "none";
+  }
+
+  card.querySelectorAll(".blank-input").forEach(inp => {
+    inp.addEventListener("input", () => {
+      savedValues[idx][parseInt(inp.dataset.local, 10)] = inp.value;
+    });
+  });
+
+  const firstEmpty = card.querySelector(".blank-input:not(:disabled)");
+  if (firstEmpty) firstEmpty.focus();
+}
+
+function checkTurn() {
+  const inputs = document.querySelectorAll("#dialogueCard .blank-input");
+  let allCorrect = true;
+  inputs.forEach(inp => {
+    const gapId = parseInt(inp.dataset.gap, 10);
+    const localIdx = parseInt(inp.dataset.local, 10);
+    savedValues[currentTurn][localIdx] = inp.value;
+    if (inp.classList.contains("correct")) return;
+    const seg = getGapSegment(currentTurn, gapId);
+    const valid = (seg ? seg.answers : []).map(normalize);
+    if (valid.includes(normalize(inp.value))) {
+      inp.classList.remove("incorrect");
+      inp.classList.add("correct");
+      inp.disabled = true;
+      solvedGaps.add(gapId);
+    } else {
+      inp.classList.remove("incorrect");
+      void inp.offsetWidth;
+      inp.classList.add("incorrect");
+      allCorrect = false;
+    }
+  });
+
+  document.getElementById("gapProgress").textContent = `Đúng: ${solvedGaps.size} / 20 chỗ trống`;
+
+  if (allCorrect) {
+    playTurnAudio();
+    const expBox = document.getElementById("explanationBox");
+    expBox.innerHTML = `<strong>💡 Giải thích:</strong><br>${turns[currentTurn].exp}`;
+    expBox.style.display = "block";
+    showPopup("Chính xác!", "correct");
+    if (typeof confetti === "function") confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
+  } else {
+    showPopup("Kiểm tra lại chỗ trống màu đỏ nhé!", "incorrect");
+  }
+}
+
+function giveHint() {
+  const target = document.querySelector("#dialogueCard .blank-input:not(.correct)");
+  if (!target) return;
+  const expected = target.dataset.primary;
+  const cur = target.value.replace(/[’‘]/g, "'");
+  if (expected.toLowerCase().startsWith(cur.toLowerCase()) && cur.length < expected.length) {
+    target.value = expected.substring(0, cur.length + 1);
+  } else {
+    target.value = expected.substring(0, 1);
+  }
+  savedValues[currentTurn][parseInt(target.dataset.local, 10)] = target.value;
+  target.focus();
+  target.classList.remove("incorrect");
+}
+
+function showAnswers() {
+  document.querySelectorAll("#dialogueCard .blank-input").forEach(inp => {
+    const gapId = parseInt(inp.dataset.gap, 10);
+    inp.value = inp.dataset.primary;
+    savedValues[currentTurn][parseInt(inp.dataset.local, 10)] = inp.value;
+    inp.classList.remove("incorrect");
+    inp.classList.add("correct");
+    inp.disabled = true;
+    solvedGaps.add(gapId);
+  });
+  document.getElementById("gapProgress").textContent = `Đúng: ${solvedGaps.size} / 20 chỗ trống`;
+  playTurnAudio();
+  const expBox = document.getElementById("explanationBox");
+  expBox.innerHTML = `<strong>💡 Giải thích:</strong><br>${turns[currentTurn].exp}`;
+  expBox.style.display = "block";
+}
+
+function prevTurn() { stopTurnAudio(); if (currentTurn > 0) renderTurn(currentTurn - 1); }
+function nextTurn() {
+  stopTurnAudio();
+  if (currentTurn < turns.length - 1) renderTurn(currentTurn + 1);
+  else finishDialogue();
+}
+
+function finishDialogue() {
+  clearInterval(timerInt);
+  stopTurnAudio();
+  const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const s = String(seconds % 60).padStart(2, "0");
+  document.getElementById("gameBody").innerHTML = `
+    <div style="text-align:center; padding:34px;">
+      <h2 style="font-size:34px; color:#4361ee; margin-bottom:16px;">🎉 Hoàn thành hội thoại Sofie &amp; Dino! 🎉</h2>
+      <p style="font-size:21px; margin-bottom:10px;">Số chỗ trống hoàn thành: <b>${solvedGaps.size} / 20</b></p>
+      <p style="font-size:20px; color:#16a34a; font-weight:bold; margin-bottom:26px;">Thời gian: ${m}:${s}</p>
+      <button class="action-btn" style="background:#16a34a;" onclick="location.reload()">🔄 Làm lại</button>
+      <a href="ex5_sentence_scramble.html" class="action-btn" style="text-decoration:none; display:inline-block; margin-left:10px;">➡ Sentence Scramble</a>
+    </div>
+  `;
+}
+
+function showPopup(msg, type) {
+  const p = document.getElementById("feedbackPopup");
+  p.textContent = msg; p.className = type; p.style.display = "block";
+  setTimeout(() => p.style.display = "none", 1200);
+}
+
+window.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (document.getElementById("globalDictPopup")?.classList.contains("show")) return;
+  const inputs = Array.from(document.querySelectorAll("#dialogueCard .blank-input"));
+  const hasEnabled = inputs.some(inp => !inp.disabled);
+  if (hasEnabled && document.activeElement && document.activeElement.tagName === "INPUT") {
+    checkTurn();
+  } else if (!hasEnabled && inputs.length > 0) {
+    nextTurn();
+  }
+});
+
+renderTurn(0);
+</script>
+</body>
+</html>

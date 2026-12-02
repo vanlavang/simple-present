@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Exercise 3: Negative &amp; Interrogative (Fill in the Blanks)</title>
+  <link rel="stylesheet" href="dict_runtime.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body {
+      background: #fff7ed;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      min-height: 100vh; padding: 20px 12px 40px;
+    }
+
+    .top-nav {
+      width: 100%; max-width: 980px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .audio-controls {
+      display: flex; gap: 12px; align-items: center; background: #fff;
+      padding: 6px 14px; border-radius: 999px; border: 1px solid #e2e8f0; font-size: 14px; font-weight: 700; color: #475569;
+    }
+    .audio-controls input[type="range"] { width: 70px; accent-color: #2563eb; cursor: pointer; }
+
+    .container {
+      width: 100%; max-width: 980px; background: white; border-radius: 20px;
+      padding: 28px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12); position: relative;
+    }
+
+    .header-title {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white;
+      text-align: center; padding: 14px; border-radius: 12px; font-size: 22px; font-weight: 800; margin-bottom: 14px;
+    }
+
+    .example-banner {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;
+      padding: 10px 16px; text-align: center; font-size: 16px; color: #1e3a8a; margin-bottom: 18px;
+    }
+
+    .audio-bar {
+      display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    audio#audioPlayer { height: 40px; max-width: 340px; }
+
+    #sentenceBox {
+      font-size: 25px; line-height: 1.9; text-align: center; margin: 18px 0; color: #1e293b;
+    }
+    .transform-row {
+      margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: #f8fafc; border: 1px solid #e2e8f0;
+    }
+    .row-tag {
+      display: inline-block; font-size: 13px; font-weight: 800; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 999px; margin-right: 8px; vertical-align: middle;
+    }
+    .tag-pos { background: #dbeafe; color: #1d4ed8; }
+    .tag-neg { background: #fee2e2; color: #b91c1c; }
+    .tag-q { background: #dcfce7; color: #15803d; }
+
+    .blank-input {
+      font-size: 24px; font-weight: 800; color: #2563eb; text-align: center;
+      border: none; border-bottom: 4px solid #93c5fd; background: #ffffff;
+      padding: 2px 8px; margin: 0 5px; outline: none; transition: 0.2s; border-radius: 6px 6px 0 0;
+    }
+    .blank-input:focus { border-bottom-color: #2563eb; background: #eff6ff; }
+    .blank-input.correct { border-bottom-color: #16a34a; color: #16a34a; background: #f0fdf4; pointer-events: none; }
+    .blank-input.incorrect { border-bottom-color: #ef4444; color: #ef4444; background: #fef2f2; animation: shake 0.4s; }
+
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+    .buttons-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 22px 0 14px; }
+    .action-btn {
+      background: #2563eb; color: white; padding: 11px 22px; border-radius: 10px; border: none;
+      cursor: pointer; font-size: 17px; font-weight: 800; transition: 0.2s;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    .action-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    #nextButton { background: #4b5563; }
+    #showAnswer { background: #ef4444; }
+    #hintButton { background: #f59e0b; }
+
+    #explanationBox {
+      display: none; margin-top: 16px; padding: 14px 18px; border-radius: 12px;
+      background: #f0f9ff; border-left: 5px solid #0284c7; font-size: 17px; color: #334155; text-align: left; line-height: 1.6;
+    }
+
+    #scoreDisplay {
+      display: flex; justify-content: center; gap: 24px; font-size: 18px; font-weight: 800; color: #475569; margin-top: 14px; flex-wrap: wrap;
+    }
+
+    #feedbackPopup {
+      display: none; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      z-index: 9000; padding: 14px 28px; border-radius: 16px; font-size: 22px; font-weight: 900; color: #fff;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25); pointer-events: none;
+    }
+    #feedbackPopup.correct { background: #22c55e; }
+    #feedbackPopup.incorrect { background: #ef4444; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      .container { padding: 18px 12px; }
+      #sentenceBox { font-size: 19px; }
+      .blank-input { font-size: 19px; max-width: 90%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-nav">
+  <a href="../index.html" class="global-home-btn">🏠 Ngữ pháp &amp; Bài tập</a>
+  <div class="audio-controls">
+    <span>🔊 <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1"></span>
+    <span>⚡ <input type="range" id="speedSlider" min="0.5" max="1.8" step="0.1" value="1"></span>
+  </div>
+</div>
+
+<div class="container">
+  <div class="header-title">✍️ Exercise 3: Negative &amp; Interrogative Forms</div>
+
+  <div class="example-banner">
+    <strong>Ví dụ:</strong> They are friends. ⇒ <strong>They aren't</strong> friends. ⇒ <strong>Are they</strong> friends?
+    <br><small>(Có thể dùng dạng viết gọn như <em>isn't / 's not</em>, <em>aren't / 're not</em>. Bấm vào từ tiếng Anh để tra từ điển!)</small>
+  </div>
+
+  <div id="gameBody">
+    <div class="audio-bar">
+      <button type="button" class="speaker-pill-btn" onclick="playCurrentMP3()">🔊 Nghe 3 dạng câu (Kokoro)</button>
+      <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <div id="sentenceBox"></div>
+    <div id="explanationBox"></div>
+
+    <div class="buttons-row">
+      <button class="action-btn" id="checkButton">✔ Check</button>
+      <button class="action-btn" id="hintButton">💡 Hint</button>
+      <button class="action-btn" id="showAnswer">👁 Show Answer</button>
+      <button class="action-btn hidden" id="nextButton">Next ➡</button>
+    </div>
+
+    <div id="scoreDisplay">
+      <span id="sentenceCount"></span>
+      <span id="correctCount" style="color:#16a34a;">Score: 0</span>
+      <span id="timerDisplay"></span>
+    </div>
+  </div>
+</div>
+
+<div id="feedbackPopup"></div>
+
+<script src="to_be_dictionary.js"></script>
+<script src="dict_runtime.js"></script>
+<script>
+const sentences = [
+  {
+    audio: "../sounds/ex3_01.mp3",
+    pos: "She is a teacher.",
+    negBefore: "", negAnswers: ["She isn't", "She's not", "She is not"], negAfter: "a teacher.",
+    qBefore: "", qAnswers: ["Is she"], qAfter: "a teacher?",
+    exp: "Phủ định: <strong>She isn't</strong> (hoặc <em>She's not</em>). Câu hỏi: đảo <strong>Is</strong> lên trước <strong>she</strong> ⇒ <strong>Is she</strong> a teacher?"
+  },
+  {
+    audio: "../sounds/ex3_02.mp3",
+    pos: "They're in Berlin.",
+    negBefore: "", negAnswers: ["They aren't", "They're not", "They are not"], negAfter: "in Berlin.",
+    qBefore: "", qAnswers: ["Are they"], qAfter: "in Berlin?",
+    exp: "Phủ định: <strong>They aren't</strong> (hoặc <em>They're not</em>). Câu hỏi: <strong>Are they</strong> in Berlin?"
+  },
+  {
+    audio: "../sounds/ex3_03.mp3",
+    pos: "It's a nice day.",
+    negBefore: "", negAnswers: ["It isn't", "It's not", "It is not"], negAfter: "a nice day.",
+    qBefore: "", qAnswers: ["Is it"], qAfter: "a nice day?",
+    exp: "Phủ định: <strong>It isn't</strong> (hoặc <em>It's not</em>). Câu hỏi: <strong>Is it</strong> a nice day?"
+  },
+  {
+    audio: "../sounds/ex3_04.mp3",
+    pos: "I am very excited.",
+    negBefore: "", negAnswers: ["I'm not", "I am not"], negAfter: "very excited.",
+    qBefore: "", qAnswers: ["Am I"], qAfter: "very excited?",
+    exp: "Phủ định: <strong>I'm not</strong> (không viết *I amn't). Câu hỏi: <strong>Am I</strong> very excited?"
+  },
+  {
+    audio: "../sounds/ex3_05.mp3",
+    pos: "We are students.",
+    negBefore: "", negAnswers: ["We aren't", "We're not", "We are not"], negAfter: "students.",
+    qBefore: "", qAnswers: ["Are we"], qAfter: "students?",
+    exp: "Phủ định: <strong>We aren't</strong> (hoặc <em>We're not</em>). Câu hỏi: <strong>Are we</strong> students?"
+  },
+  {
+    audio: "../sounds/ex3_06.mp3",
+    pos: "You are right.",
+    negBefore: "", negAnswers: ["You aren't", "You're not", "You are not"], negAfter: "right.",
+    qBefore: "", qAnswers: ["Are you"], qAfter: "right?",
+    exp: "Phủ định: <strong>You aren't</strong> (hoặc <em>You're not</em>). Câu hỏi: <strong>Are you</strong> right?"
+  },
+  {
+    audio: "../sounds/ex3_07.mp3",
+    pos: "It's 6 o'clock.",
+    negBefore: "", negAnswers: ["It isn't", "It's not", "It is not"], negAfter: "6 o'clock.",
+    qBefore: "", qAnswers: ["Is it"], qAfter: "6 o'clock?",
+    exp: "Phủ định: <strong>It isn't</strong> (hoặc <em>It's not</em>). Câu hỏi: <strong>Is it</strong> 6 o'clock?"
+  },
+  {
+    audio: "../sounds/ex3_08.mp3",
+    pos: "The table is blue.",
+    negBefore: "", negAnswers: ["The table isn't", "The table's not", "The table is not"], negAfter: "blue.",
+    qBefore: "", qAnswers: ["Is the table"], qAfter: "blue?",
+    exp: "Phủ định: <strong>The table isn't</strong> (hoặc <em>The table's not</em>). Câu hỏi: <strong>Is the table</strong> blue?"
+  },
+  {
+    audio: "../sounds/ex3_09.mp3",
+    pos: "He is the new manager.",
+    negBefore: "", negAnswers: ["He isn't", "He's not", "He is not"], negAfter: "the new manager.",
+    qBefore: "", qAnswers: ["Is he"], qAfter: "the new manager?",
+    exp: "Phủ định: <strong>He isn't</strong> (hoặc <em>He's not</em>). Câu hỏi: <strong>Is he</strong> the new manager?"
+  },
+  {
+    audio: "../sounds/ex3_10.mp3",
+    pos: "They are sorry.",
+    negBefore: "", negAnswers: ["They aren't", "They're not", "They are not"], negAfter: "sorry.",
+    qBefore: "", qAnswers: ["Are they"], qAfter: "sorry?",
+    exp: "Phủ định: <strong>They aren't</strong> (hoặc <em>They're not</em>). Câu hỏi: <strong>Are they</strong> sorry?"
+  }
+];
+
+let currentIndex = 0, score = 0, totalTime = 0, startTime = Date.now();
+const audioPlayer = document.getElementById("audioPlayer");
+const volSlider = document.getElementById("volumeSlider");
+const speedSlider = document.getElementById("speedSlider");
+const sentenceBox = document.getElementById("sentenceBox");
+const expBox = document.getElementById("explanationBox");
+
+function applyAudioSettings() {
+  audioPlayer.volume = parseFloat(volSlider.value);
+  audioPlayer.playbackRate = parseFloat(speedSlider.value);
+}
+volSlider.addEventListener("input", applyAudioSettings);
+speedSlider.addEventListener("input", applyAudioSettings);
+
+function playCurrentMP3() {
+  applyAudioSettings();
+  audioPlayer.currentTime = 0;
+  audioPlayer.play().catch(e => console.warn(e));
+}
+
+function normalize(text) {
+  return String(text || "")
+    .replace(/[’‘]/g, "'")
+    .trim()
+    .replace(/[.?!]+$/, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function escapeAttr(val) {
+  return String(val || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function getFieldAnswers(s, field) {
+  return field === "neg" ? s.negAnswers : s.qAnswers;
+}
+
+function makeInput(field, answersList, placeholder) {
+  const mainAns = answersList[0];
+  const widthCh = Math.max(10, mainAns.length + 3);
+  return `<input type="text" class="blank-input" data-field="${field}" data-primary="${escapeAttr(mainAns)}" placeholder="${escapeAttr(placeholder)}" style="width:${widthCh}ch;" autocomplete="off" />`;
+}
+
+function loadSentence(index) {
+  if (index >= sentences.length) return showFinalScore();
+  const s = sentences[index];
+  audioPlayer.src = s.audio;
+  audioPlayer.load();
+  applyAudioSettings();
+
+  expBox.style.display = "none";
+  expBox.innerHTML = "";
+
+  sentenceBox.innerHTML = `
+    <div class="transform-row">
+      <span class="row-tag tag-pos">Khẳng định</span>
+      ${window.wrapClickableWords(s.pos)}
+    </div>
+    <div class="transform-row">
+      <span class="row-tag tag-neg">Phủ định</span>
+      ${s.negBefore ? window.wrapClickableWords(s.negBefore) + " " : ""}${makeInput("neg", s.negAnswers, "...")} ${window.wrapClickableWords(s.negAfter)}
+    </div>
+    <div class="transform-row">
+      <span class="row-tag tag-q">Câu hỏi</span>
+      ${s.qBefore ? window.wrapClickableWords(s.qBefore) + " " : ""}${makeInput("q", s.qAnswers, "...")} ${window.wrapClickableWords(s.qAfter)}
+    </div>
+  `;
+
+  const firstInput = sentenceBox.querySelector(".blank-input");
+  if (firstInput) firstInput.focus();
+
+  document.getElementById("sentenceCount").textContent = `Question ${index + 1} / ${sentences.length}`;
+  document.getElementById("timerDisplay").textContent = "";
+  startTime = Date.now();
+}
+
+function checkAnswer() {
+  const s = sentences[currentIndex];
+  const inputs = sentenceBox.querySelectorAll(".blank-input");
+  let allCorrect = true;
+  inputs.forEach(inp => {
+    if (inp.classList.contains("correct")) return;
+    const validList = getFieldAnswers(s, inp.dataset.field).map(normalize);
+    const val = normalize(inp.value);
+    if (validList.includes(val)) {
+      inp.classList.remove("incorrect");
+      inp.classList.add("correct");
+      inp.disabled = true;
+    } else {
+      inp.classList.remove("incorrect");
+      void inp.offsetWidth;
+      inp.classList.add("incorrect");
+      allCorrect = false;
+    }
+  });
+
+  if (allCorrect) {
+    showFeedback("Correct! Chính xác!", "correct");
+    score++;
+    playCurrentMP3();
+    expBox.innerHTML = `<strong>💡 Giải thích:</strong> ${sentences[currentIndex].exp}`;
+    expBox.style.display = "block";
+    if (typeof confetti === "function") {
+      confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+    }
+    const timeTaken = Date.now() - startTime;
+    totalTime += timeTaken;
+    document.getElementById("correctCount").textContent = `Score: ${score}`;
+    document.getElementById("timerDisplay").textContent = `⏱️ ${Math.floor(timeTaken / 1000)}s`;
+    document.getElementById("nextButton").classList.remove("hidden");
+    document.getElementById("checkButton").classList.add("hidden");
+    document.getElementById("hintButton").disabled = true;
+    document.getElementById("showAnswer").disabled = true;
+  } else {
+    showFeedback("Thử lại nhé!", "incorrect");
+  }
+}
+
+function giveHint() {
+  const target = sentenceBox.querySelector(".blank-input:not(.correct)");
+  if (!target) return;
+  const expected = target.dataset.primary;
+  const cur = target.value.replace(/[’‘]/g, "'");
+  if (expected.toLowerCase().startsWith(cur.toLowerCase()) && cur.length < expected.length) {
+    target.value = expected.substring(0, cur.length + 1);
+  } else {
+    target.value = expected.substring(0, 1);
+  }
+  target.focus();
+  target.classList.remove("incorrect");
+}
+
+function showAllAnswers() {
+  sentenceBox.querySelectorAll(".blank-input").forEach(inp => {
+    inp.value = inp.dataset.primary;
+    inp.classList.remove("incorrect");
+    inp.classList.add("correct");
+    inp.disabled = true;
+  });
+  playCurrentMP3();
+  expBox.innerHTML = `<strong>💡 Giải thích:</strong> ${sentences[currentIndex].exp}`;
+  expBox.style.display = "block";
+  document.getElementById("nextButton").classList.remove("hidden");
+  document.getElementById("checkButton").classList.add("hidden");
+  document.getElementById("hintButton").disabled = true;
+  document.getElementById("showAnswer").disabled = true;
+}
+
+function showFeedback(msg, type) {
+  const popup = document.getElementById("feedbackPopup");
+  popup.textContent = msg;
+  popup.className = type;
+  popup.style.display = "block";
+  setTimeout(() => popup.style.display = "none", 1200);
+}
+
+function showFinalScore() {
+  audioPlayer.pause();
+  document.getElementById("gameBody").innerHTML = `
+    <div style="text-align:center; padding:36px;">
+      <h2 style="font-size:34px; color:#2563eb; margin-bottom:16px;">🎉 Hoàn thành Exercise 3! 🎉</h2>
+      <p style="font-size:22px; margin-bottom:12px;">Điểm của bạn: <b>${score}/${sentences.length}</b></p>
+      <p style="font-size:20px; color:#16a34a; font-weight:bold; margin-bottom:28px;">Tổng thời gian: ${Math.floor(totalTime / 1000)} giây</p>
+      <button class="action-btn" style="background:#16a34a;" onclick="location.reload()">🔄 Làm lại</button>
+      <a href="ex4_dialogue_practice.html" class="action-btn" style="text-decoration:none; display:inline-block; margin-left:10px;">➡ Exercise 4</a>
+    </div>
+  `;
+}
+
+document.getElementById("checkButton").onclick = checkAnswer;
+document.getElementById("hintButton").onclick = giveHint;
+document.getElementById("showAnswer").onclick = showAllAnswers;
+document.getElementById("nextButton").onclick = () => {
+  currentIndex++;
+  document.getElementById("nextButton").classList.add("hidden");
+  document.getElementById("checkButton").classList.remove("hidden");
+  document.getElementById("hintButton").disabled = false;
+  document.getElementById("showAnswer").disabled = false;
+  loadSentence(currentIndex);
+};
+
+window.addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  if (document.getElementById("globalDictPopup")?.classList.contains("show")) return;
+  const checkBtn = document.getElementById("checkButton");
+  const nextBtn = document.getElementById("nextButton");
+  if (checkBtn && !checkBtn.classList.contains("hidden")) {
+    if (document.activeElement && document.activeElement.tagName === "INPUT") {
+      checkBtn.click();
+    }
+  } else if (nextBtn && !nextBtn.classList.contains("hidden")) {
+    nextBtn.click();
+  }
+});
+
+loadSentence(0);
+</script>
+</body>
+</html>

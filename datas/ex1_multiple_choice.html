@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Exercise 1: Multiple Choice – Present Simple of 'to be'</title>
+  <link rel="stylesheet" href="dict_runtime.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-hover: #3a0ca3;
+      --secondary: #4cc9f0;
+      --success: #2ecc71;
+      --danger: #e74c3c;
+      --bg-color: #f4f7f6;
+      --card-bg: #ffffff;
+      --text-main: #2b2d42;
+      --text-muted: #64748b;
+      --glass-bg: rgba(255, 255, 255, 0.9);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; touch-action: manipulation; }
+    body { background-color: var(--bg-color); padding-top: 84px; padding-bottom: 130px; overflow-x: hidden; color: var(--text-main); }
+
+    header {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.06); padding: 12px 20px;
+      z-index: 1010; color: var(--primary); font-size: 20px; font-weight: 800;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.04); transition: transform 0.35s ease;
+    }
+    header.hidden-header { transform: translateY(-100%); }
+    .header-title { flex: 1; text-align: left; }
+    .audio-controls { display: flex; gap: 14px; align-items: center; font-size: 15px; color: var(--text-muted); }
+    .control-item { display: flex; align-items: center; gap: 5px; }
+    .control-item input[type="range"] { width: 70px; cursor: pointer; accent-color: var(--primary); }
+
+    .content { padding: 16px; max-width: 980px; margin: 0 auto; }
+
+    .dialogue-box {
+      background: var(--card-bg); padding: 34px; border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06); font-size: 25px; line-height: 1.8;
+      text-align: center; min-height: 340px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    #progressText {
+      font-size: 17px; font-weight: 800; color: var(--text-muted);
+      margin-bottom: 18px; text-transform: uppercase; letter-spacing: 0.8px;
+      display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    .line { display: none; margin-bottom: 12px; padding: 22px 18px; border-radius: 16px; border: 2px solid transparent; }
+    .line.active-line { display: block; animation: slideUpFade 0.35s ease forwards; }
+    @keyframes slideUpFade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .line.correct-line { background-color: rgba(46, 204, 113, 0.1); border-color: rgba(46, 204, 113, 0.35); }
+
+    .dialogue-turn { margin: 6px 0; }
+    .speaker-tag {
+      display: inline-block;
+      background: #e0e7ff;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.78em;
+      padding: 2px 10px;
+      border-radius: 8px;
+      margin-right: 6px;
+    }
+
+    .blank {
+      display: inline-block; min-width: 110px; border-bottom: 3px dashed var(--text-muted);
+      margin: 0 6px; padding: 0 10px; text-align: center; cursor: pointer; font-weight: 800;
+      color: var(--primary); min-height: 38px; vertical-align: bottom; transition: 0.2s; border-radius: 8px 8px 0 0;
+    }
+    .blank.active-blank { background: rgba(67, 97, 238, 0.12); border-bottom-color: var(--primary); box-shadow: 0 0 0 3px rgba(67,97,238,0.18); }
+    .blank:hover:not(.locked) { background: rgba(67, 97, 238, 0.06); }
+    .blank.correct { color: var(--success); border-bottom: 3px solid var(--success); }
+    .blank.wrong { color: var(--danger); border-bottom: 3px solid var(--danger); }
+    .blank.locked { cursor: not-allowed; }
+    .blank:empty::after { content: "_____"; color: #cbd5e1; font-weight: normal; }
+
+    .result-text { font-weight: bold; margin-top: 10px; font-size: 18px; display: none; padding: 5px 16px; border-radius: 20px; }
+    .result-text.correct { color: #fff; background: var(--success); display: inline-block; }
+    .result-text.wrong { color: #fff; background: var(--danger); display: inline-block; }
+
+    .gap-banks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .gap-group {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      transition: 0.2s;
+    }
+    .gap-group.active-group { border-color: var(--primary); background: #eff6ff; }
+    .gap-group-title { font-size: 15px; font-weight: 800; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; }
+    .word-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    .choice {
+      padding: 10px 20px; font-size: 18px; border-radius: 12px;
+      background: #fff; color: var(--primary); font-weight: 800; cursor: pointer;
+      border: 2px solid rgba(67, 97, 238, 0.35); box-shadow: 0 3px 8px rgba(67, 97, 238, 0.08);
+      transition: all 0.2s ease; user-select: none;
+    }
+    .choice:hover { background: var(--primary); color: #fff; transform: translateY(-2px); }
+    .choice.active-choice { background: var(--primary); color: #fff; box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.25); }
+    .choice.locked-choice { cursor: not-allowed; opacity: 0.72; }
+
+    .explanation {
+      display: none; margin-top: 18px; padding: 16px 20px; font-size: 18px;
+      background-color: #f8fafc; border-left: 5px solid var(--secondary); border-radius: 12px;
+      color: #334155; text-align: left; line-height: 1.6;
+    }
+    .line.show-explanation .explanation { display: block; }
+    .exp-ans { color: #15803d; font-weight: 800; }
+    .exp-vi { color: #475569; margin-top: 6px; display: block; }
+
+    .nav-buttons { display: flex; justify-content: space-between; margin-top: 26px; gap: 12px; flex-wrap: wrap; }
+    .nav-btn {
+      flex: 1; padding: 14px 18px; font-size: 17px; border-radius: 12px; border: none; cursor: pointer;
+      background-color: #f1f5f9; color: var(--text-main); font-weight: 700; transition: 0.2s;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+    }
+    .nav-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .nav-btn:disabled { background-color: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+    .nav-btn.next-btn { background-color: var(--primary); color: white; }
+    .nav-btn.check-btn { background-color: var(--success); color: white; }
+
+    #resultScreen {
+      display: none; background: var(--card-bg); padding: 45px 25px; border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06); text-align: center; font-size: 22px; line-height: 2;
+    }
+    #resultScreen h2 { color: var(--primary); font-size: 36px; margin-bottom: 20px; font-weight: 800; }
+    .result-stats { display: inline-flex; flex-direction: column; text-align: left; margin-bottom: 28px; background: #f8fafc; padding: 20px 34px; border-radius: 16px; border: 1px solid #e2e8f0; }
+    .restart-btn {
+      padding: 14px 36px; font-size: 20px; border-radius: 50px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; font-weight: bold;
+    }
+
+    footer {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--glass-bg); backdrop-filter: blur(12px);
+      padding: 14px 20px; z-index: 1010; box-shadow: 0 -4px 15px rgba(0,0,0,0.04);
+      border-top: 1px solid rgba(0,0,0,0.06); transition: transform 0.35s ease;
+    }
+    footer.hidden-footer { transform: translateY(100%); }
+    .progress-container { position: absolute; top: 0; left: 0; right: 0; height: 5px; background: rgba(0,0,0,0.06); }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--secondary), var(--primary)); transition: width 0.4s ease; }
+    .footer-content { display: flex; justify-content: space-between; align-items: center; max-width: 1120px; margin: 0 auto; flex-wrap: wrap; gap: 12px; }
+    .stats-bar { display: flex; gap: 12px; font-size: 16px; font-weight: 700; }
+    .stats-pill { background: #fff; padding: 6px 14px; border-radius: 999px; border: 1px solid #e2e8f0; }
+    .correct-val { color: var(--success); }
+    .incorrect-val { color: var(--danger); }
+    .footer-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .footer-btn {
+      padding: 9px 16px; font-size: 15px; border-radius: 999px; border: 1px solid #e2e8f0;
+      background: #fff; color: var(--text-main); font-weight: 700; cursor: pointer;
+    }
+    .footer-btn.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .toggle-visibility-btn {
+      position: fixed; right: 15px; z-index: 1005; background: #fff; color: var(--text-muted);
+      border: 1px solid #e2e8f0; border-radius: 50%; cursor: pointer;
+      width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1); opacity: 0.7;
+    }
+    #toggleHeaderBtn { top: 82px; }
+    #toggleFooterBtn { bottom: 90px; }
+
+    #drawingCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 1000; touch-action: none; }
+    #drawingCanvas.active { pointer-events: auto; }
+
+    @media (max-width: 768px) {
+      body { padding-top: 120px; padding-bottom: 155px; }
+      .dialogue-box { padding: 20px 14px; font-size: 20px; }
+      .choice { font-size: 16px; padding: 8px 14px; }
+      .explanation { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="drawingCanvas"></canvas>
+<button id="toggleHeaderBtn" class="toggle-visibility-btn" onclick="toggleHeader()" title="Ẩn/Hiện Header">👁️</button>
+<button id="toggleFooterBtn" class="toggle-visibility-btn" onclick="toggleFooter()" title="Ẩn/Hiện Footer">👁️</button>
+
+<header id="mainHeader">
+  <a href="../index.html" class="global-home-btn">🏠 Ngữ pháp &amp; Bài tập</a>
+  <div class="header-title">📝 Exercise 1: Multiple Choice (am / is / are)</div>
+  <div class="audio-controls">
+    <div class="control-item"><span>🔊</span><input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1"></div>
+    <div class="control-item"><span>⚡</span><input type="range" id="speedSlider" min="0.5" max="1.8" step="0.1" value="1"></div>
+  </div>
+</header>
+
+<div class="content">
+  <div class="dialogue-box" id="gameArea">
+    <div id="progressText"></div>
+    <div id="sentencesContainer"></div>
+    <div class="gap-banks" id="wordBank"></div>
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prevBtn" onclick="prevSentence()">⬅ Back</button>
+      <button class="nav-btn check-btn" id="checkBtn" onclick="checkCurrentSentence()">✔ Check</button>
+      <button class="nav-btn next-btn" id="nextBtn" onclick="nextSentence()">Next ➡</button>
+    </div>
+  </div>
+
+  <div id="resultScreen">
+    <h2>🎉 Hoàn thành Exercise 1! 🎉</h2>
+    <div class="result-stats">
+      <p>⏱ <strong>Thời gian:</strong> <span id="resTime">00:00</span></p>
+      <p>✔ <strong>Đúng:</strong> <span id="resCorrect" style="color:var(--success);">0</span></p>
+      <p>✖ <strong>Sai:</strong> <span id="resIncorrect" style="color:var(--danger);">0</span></p>
+      <p>🎯 <strong>Độ chính xác:</strong> <span id="resAccuracy" style="color:var(--primary); font-weight:bold;">0%</span></p>
+    </div>
+    <div>
+      <button class="restart-btn" onclick="resetAll()">🔄 Làm lại</button>
+      <a href="ex2_short_forms_wordbank.html" class="restart-btn" style="text-decoration:none; display:inline-block; margin-left:10px;">➡ Exercise 2</a>
+    </div>
+  </div>
+</div>
+
+<footer id="mainFooter">
+  <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="footer-content">
+    <div class="stats-bar">
+      <div class="stats-pill">⏱ <span id="timeDisplay">00:00</span></div>
+      <div class="stats-pill"><span class="correct-val">✔ <span id="correctCount">0</span></span></div>
+      <div class="stats-pill"><span class="incorrect-val">✖ <span id="incorrectCount">0</span></span></div>
+    </div>
+    <div class="footer-buttons">
+      <button class="footer-btn btn-pen" id="penBtn" onclick="togglePen()">🖍️ Bút vẽ</button>
+      <button class="footer-btn" onclick="clearCanvas()">🧹 Xóa nét</button>
+      <button class="footer-btn" onclick="resetAll()">🔄 Làm lại</button>
+    </div>
+  </div>
+</footer>
+
+<script src="to_be_dictionary.js"></script>
+<script src="dict_runtime.js"></script>
+<script>
+const quizData = [
+  {
+    audio: "../sounds/ex1_01.mp3",
+    turns: [
+      { speaker: "A", parts: ["", "___1___", " you a teacher?"] },
+      { speaker: "B", parts: ["Yes, I ", "___2___", "."] }
+    ],
+    gaps: [
+      { ans: "Are", opts: ["Are", "Is"] },
+      { ans: "am", opts: ["am", "are"] }
+    ],
+    expEn: "We use <strong>you + are</strong>. We use <strong>I + am</strong>.",
+    expVi: "Chủ ngữ <em>you</em> đi với <strong>Are</strong>; chủ ngữ <em>I</em> đi với <strong>am</strong> (không viết tắt trong trả lời ngắn khẳng định)."
+  },
+  {
+    audio: "../sounds/ex1_02.mp3",
+    turns: [
+      { speaker: "A", parts: ["", "___1___", " your name Marcus?"] },
+      { speaker: "B", parts: ["Yes, it ", "___2___", "."] }
+    ],
+    gaps: [
+      { ans: "Is", opts: ["Is", "Are"] },
+      { ans: "is", opts: ["is", "are"] }
+    ],
+    expEn: "Your name = <em>it</em>. We use <strong>it + is</strong>.",
+    expVi: "<em>Your name</em> (tên của bạn) là danh từ số ít tương đương <em>it</em>, nên cả câu hỏi và trả lời đều dùng <strong>is</strong>."
+  },
+  {
+    audio: "../sounds/ex1_03.mp3",
+    turns: [
+      { speaker: "A", parts: ["", "___1___", " your children here?"] },
+      { speaker: "B", parts: ["No, they ", "___2___", "."] }
+    ],
+    gaps: [
+      { ans: "Are", opts: ["Am", "Are"] },
+      { ans: "aren't", opts: ["aren't", "isn't"] }
+    ],
+    expEn: "Your children = <em>they</em>. They = <strong>are / aren't</strong>.",
+    expVi: "<em>Your children</em> (các con của bạn) là số nhiều (= <em>they</em>), nên dùng <strong>Are</strong> và phủ định là <strong>aren't</strong>."
+  },
+  {
+    audio: "../sounds/ex1_04.mp3",
+    turns: [
+      { speaker: "A", parts: ["", "___1___", " this your suitcase?"] },
+      { speaker: "B", parts: ["No, it ", "___2___", "."] }
+    ],
+    gaps: [
+      { ans: "Is", opts: ["Are", "Is"] },
+      { ans: "isn't", opts: ["aren't", "isn't"] }
+    ],
+    expEn: "This = <em>it</em>. It = <strong>is / isn't</strong>.",
+    expVi: "<em>This</em> (cái này) là số ít tương đương <em>it</em>, nên dùng <strong>Is</strong> và phủ định là <strong>isn't</strong>."
+  },
+  {
+    audio: "../sounds/ex1_05.mp3",
+    turns: [
+      { speaker: "A", parts: ["Where ", "___1___", " we?"] },
+      { speaker: "B", parts: ["I think this ", "___2___", " Oxford Street."] }
+    ],
+    gaps: [
+      { ans: "are", opts: ["is", "are", "am"] },
+      { ans: "is", opts: ["is", "are"] }
+    ],
+    expEn: "We use <strong>we + are</strong>. This = <em>it</em>, so we use <strong>it + is</strong>.",
+    expVi: "<em>We</em> đi với <strong>are</strong>; <em>this</em> (nơi này) số ít đi với <strong>is</strong>."
+  },
+  {
+    audio: "../sounds/ex1_06.mp3",
+    turns: [
+      { speaker: "A", parts: ["", "___1___", " it Saturday today?"] },
+      { speaker: "B", parts: ["No, It", "___2___", " Sunday."] }
+    ],
+    gaps: [
+      { ans: "Is", opts: ["Are", "Is"] },
+      { ans: "'s", opts: ["'re", "'s"] }
+    ],
+    expEn: "We use <strong>it + is</strong>. It is = <strong>it's</strong>.",
+    expVi: "Chủ ngữ <em>it</em> đi với <strong>Is</strong> và dạng viết tắt là <strong>'s</strong> (<em>It's Sunday</em>)."
+  },
+  {
+    audio: "../sounds/ex1_07.mp3",
+    turns: [
+      { speaker: "A", parts: ["", "___1___", " your friends from the UK?"] },
+      { speaker: "B", parts: ["No, ", "___2___", " from the US."] }
+    ],
+    gaps: [
+      { ans: "Are", opts: ["Is", "Are"] },
+      { ans: "they are", opts: ["they are", "he is"] }
+    ],
+    expEn: "Your friends = <em>they</em>. We use <strong>they + are</strong>.",
+    expVi: "<em>Your friends</em> (những người bạn) là số nhiều (= <em>they</em>), nên dùng <strong>Are</strong> và trả lời <strong>they are</strong>."
+  },
+  {
+    audio: "../sounds/ex1_08.mp3",
+    turns: [
+      { speaker: "A", parts: ["Hello, Maria. How ", "___1___", " you?"] },
+      { speaker: "B", parts: ["", "___2___", " fine, thanks."] }
+    ],
+    gaps: [
+      { ans: "are", opts: ["am", "are"] },
+      { ans: "I'm", opts: ["I'm", "I are"] }
+    ],
+    expEn: "We use <strong>you + are</strong>. We use <strong>I + am / I'm</strong>.",
+    expVi: "<em>You</em> đi với <strong>are</strong>; <em>I</em> đi với <em>am</em>, viết tắt là <strong>I'm</strong>."
+  },
+  {
+    audio: "../sounds/ex1_09.mp3",
+    turns: [
+      { speaker: "A", parts: ["How old ", "___1___", " Peter?"] },
+      { speaker: "B", parts: ["I think ", "___2___", " 30 years old."] }
+    ],
+    gaps: [
+      { ans: "is", opts: ["is", "are"] },
+      { ans: "he is", opts: ["he is", "it is"] }
+    ],
+    expEn: "Peter = <em>he</em>. We use <strong>he + is</strong>.",
+    expVi: "<em>Peter</em> là tên nam giới (số ít) tương đương <strong>he</strong>, nên dùng <strong>is</strong> và <strong>he is</strong>."
+  },
+  {
+    audio: "../sounds/ex1_10.mp3",
+    turns: [
+      { speaker: "A", parts: ["", "___1___", " David and Molly here?"] },
+      { speaker: "B", parts: ["Yes, ", "___2___", " next to the door."] }
+    ],
+    gaps: [
+      { ans: "Are", opts: ["Are", "Is"] },
+      { ans: "they're", opts: ["we're", "they're"] }
+    ],
+    expEn: "David and Molly = <em>they</em>. We use <strong>they + are (they're)</strong>.",
+    expVi: "<em>David and Molly</em> là hai người (số nhiều = <em>they</em>), nên dùng <strong>Are</strong> và <strong>they're</strong>."
+  }
+];
+
+let timerInterval = null, timeSeconds = 0, isTimerStarted = false;
+let correctScore = 0, incorrectScore = 0;
+let checkedStatus = new Array(quizData.length).fill(false);
+let userSelections = quizData.map(q => q.gaps.map(() => ""));
+let currentSentenceIndex = 0;
+let activeGapIndex = 0;
+let currentAudio = null;
+
+const volSlider = document.getElementById("volumeSlider");
+const speedSlider = document.getElementById("speedSlider");
+
+function stopSentenceAudio() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+}
+
+function playSentenceAudio(index) {
+  if (index === undefined) index = currentSentenceIndex;
+  const item = quizData[index];
+  if (!item || !item.audio) return;
+  stopSentenceAudio();
+  currentAudio = new Audio(item.audio);
+  currentAudio.volume = volSlider ? parseFloat(volSlider.value) : 1;
+  currentAudio.playbackRate = speedSlider ? parseFloat(speedSlider.value) : 1;
+  currentAudio.play().catch(e => console.warn("Audio play failed:", e));
+}
+
+volSlider.addEventListener("input", e => { if (currentAudio) currentAudio.volume = parseFloat(e.target.value); });
+speedSlider.addEventListener("input", e => { if (currentAudio) currentAudio.playbackRate = parseFloat(e.target.value); });
+
+function toggleHeader() { document.getElementById("mainHeader").classList.toggle("hidden-header"); }
+function toggleFooter() { document.getElementById("mainFooter").classList.toggle("hidden-footer"); }
+
+function startTimer() {
+  if (!isTimerStarted) {
+    isTimerStarted = true;
+    timerInterval = setInterval(() => {
+      timeSeconds++;
+      const m = String(Math.floor(timeSeconds / 60)).padStart(2, "0");
+      const s = String(timeSeconds % 60).padStart(2, "0");
+      document.getElementById("timeDisplay").textContent = `${m}:${s}`;
+    }, 1000);
+  }
+}
+
+function renderAllLines() {
+  const container = document.getElementById("sentencesContainer");
+  container.innerHTML = "";
+  quizData.forEach((q, qIdx) => {
+    const lineDiv = document.createElement("div");
+    lineDiv.className = "line";
+    lineDiv.dataset.sentence = qIdx + 1;
+
+    let html = "";
+    q.turns.forEach(turn => {
+      html += `<div class="dialogue-turn"><span class="speaker-tag">${turn.speaker}:</span> `;
+      turn.parts.forEach(part => {
+        const m = part.match(/^___(\d+)___$/);
+        if (m) {
+          const gIdx = parseInt(m[1], 10) - 1;
+          html += `<span class="blank" data-gap="${gIdx}" data-answer="${q.gaps[gIdx].ans}"></span>`;
+        } else {
+          html += window.wrapClickableWords(part);
+        }
+      });
+      html += `</div>`;
+    });
+
+    html += `<span class="result-text"></span>`;
+    html += `<div class="explanation">
+      <strong>💡 Giải thích:</strong> <span class="exp-ans">Đáp án: ${q.gaps.map(g => g.ans).join(" / ")}</span><br>
+      <span>${q.expEn}</span>
+      <span class="exp-vi">${q.expVi}</span>
+    </div>`;
+
+    lineDiv.innerHTML = html;
+    container.appendChild(lineDiv);
+  });
+}
+
+function showSentence(index) {
+  currentSentenceIndex = index;
+  activeGapIndex = 0;
+  const lines = document.querySelectorAll(".line");
+  lines.forEach((l, i) => l.classList.toggle("active-line", i === index));
+
+  document.getElementById("progressText").innerHTML = `
+    <span>Question ${index + 1} / ${quizData.length}</span>
+    <button type="button" class="speaker-pill-btn" onclick="playSentenceAudio(${index})">🔊 Nghe câu mẫu</button>
+  `;
+
+  document.getElementById("prevBtn").disabled = (index === 0);
+  document.getElementById("checkBtn").disabled = checkedStatus[index];
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.textContent = index === quizData.length - 1 ? "Finish 🏁" : "Next ➡";
+
+  // Bind blank click handlers for this question
+  const currentLine = lines[index];
+  currentLine.querySelectorAll(".blank").forEach(blank => {
+    const gIdx = parseInt(blank.dataset.gap, 10);
+    blank.onclick = () => {
+      if (checkedStatus[index]) return;
+      startTimer();
+      activeGapIndex = gIdx;
+      renderChoices(index);
+      highlightActiveBlank(index);
+    };
+  });
+
+  renderChoices(index);
+  highlightActiveBlank(index);
+}
+
+function highlightActiveBlank(index) {
+  const line = document.querySelectorAll(".line")[index];
+  if (!line) return;
+  line.querySelectorAll(".blank").forEach(b => {
+    const gIdx = parseInt(b.dataset.gap, 10);
+    b.classList.toggle("active-blank", !checkedStatus[index] && gIdx === activeGapIndex);
+  });
+}
+
+function renderChoices(index) {
+  const bank = document.getElementById("wordBank");
+  bank.innerHTML = "";
+  const q = quizData[index];
+  const isChecked = checkedStatus[index];
+
+  q.gaps.forEach((gap, gIdx) => {
+    const group = document.createElement("div");
+    group.className = "gap-group" + (!isChecked && gIdx === activeGapIndex ? " active-group" : "");
+
+    const title = document.createElement("div");
+    title.className = "gap-group-title";
+    title.textContent = `Chỗ trống (${gIdx + 1})`;
+    group.appendChild(title);
+
+    const row = document.createElement("div");
+    row.className = "word-bank";
+
+    gap.opts.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice";
+      if (userSelections[index][gIdx] === opt) btn.classList.add("active-choice");
+      if (isChecked) btn.classList.add("locked-choice");
+      btn.textContent = opt;
+
+      btn.onclick = () => {
+        window.speakEnglishWord(opt);
+        if (checkedStatus[index]) return;
+        startTimer();
+        userSelections[index][gIdx] = opt;
+        const line = document.querySelectorAll(".line")[index];
+        const blankEl = line.querySelector(`.blank[data-gap="${gIdx}"]`);
+        if (blankEl) {
+          blankEl.textContent = opt;
+          blankEl.className = "blank";
+        }
+        // Auto-advance active blank to next unfilled gap
+        const nextEmpty = q.gaps.findIndex((_, i) => !userSelections[index][i]);
+        if (nextEmpty !== -1) activeGapIndex = nextEmpty;
+        renderChoices(index);
+        highlightActiveBlank(index);
+      };
+
+      row.appendChild(btn);
+    });
+
+    group.appendChild(row);
+    bank.appendChild(group);
+  });
+}
+
+function checkCurrentSentence() {
+  const index = currentSentenceIndex;
+  const line = document.querySelectorAll(".line")[index];
+  const blanks = line.querySelectorAll(".blank");
+  const resText = line.querySelector(".result-text");
+
+  let allFilled = true;
+  let allCorrect = true;
+
+  blanks.forEach(b => {
+    const val = b.textContent.trim();
+    const ans = b.dataset.answer;
+    if (!val) {
+      allFilled = false;
+      b.classList.add("wrong");
+      b.classList.remove("correct");
+    } else if (val === ans) {
+      b.classList.add("correct");
+      b.classList.remove("wrong");
+    } else {
+      b.classList.add("wrong");
+      b.classList.remove("correct");
+      allCorrect = false;
+    }
+  });
+
+  if (!allFilled) {
+    resText.textContent = "Hãy chọn đủ đáp án cho cả 2 chỗ trống!";
+    resText.className = "result-text wrong";
+    resText.style.display = "inline-block";
+    return;
+  }
+
+  playSentenceAudio(index);
+
+  if (!checkedStatus[index]) {
+    checkedStatus[index] = true;
+    document.getElementById("checkBtn").disabled = true;
+    blanks.forEach(b => b.classList.add("locked"));
+    if (allCorrect) correctScore++; else incorrectScore++;
+    document.getElementById("correctCount").textContent = correctScore;
+    document.getElementById("incorrectCount").textContent = incorrectScore;
+    const completed = checkedStatus.filter(Boolean).length;
+    document.getElementById("progressBar").style.width = `${(completed / quizData.length) * 100}%`;
+  }
+
+  line.classList.add("show-explanation");
+  if (allCorrect) {
+    line.classList.add("correct-line");
+    resText.textContent = "Correct! Chính xác!";
+    resText.className = "result-text correct";
+  } else {
+    line.classList.remove("correct-line");
+    resText.textContent = "Incorrect! Xem đáp án & giải thích bên dưới.";
+    resText.className = "result-text wrong";
+  }
+  resText.style.display = "inline-block";
+  renderChoices(index);
+  highlightActiveBlank(index);
+}
+
+function prevSentence() {
+  stopSentenceAudio();
+  if (currentSentenceIndex > 0) showSentence(currentSentenceIndex - 1);
+}
+
+function nextSentence() {
+  stopSentenceAudio();
+  if (currentSentenceIndex < quizData.length - 1) showSentence(currentSentenceIndex + 1);
+  else showResultScreen();
+}
+
+function showResultScreen() {
+  stopSentenceAudio();
+  clearInterval(timerInterval);
+  document.getElementById("gameArea").style.display = "none";
+  document.getElementById("resultScreen").style.display = "block";
+  const m = String(Math.floor(timeSeconds / 60)).padStart(2, "0");
+  const s = String(timeSeconds % 60).padStart(2, "0");
+  document.getElementById("resTime").textContent = `${m}:${s}`;
+  document.getElementById("resCorrect").textContent = correctScore;
+  document.getElementById("resIncorrect").textContent = incorrectScore;
+  const total = correctScore + incorrectScore;
+  document.getElementById("resAccuracy").textContent = `${total ? Math.round((correctScore / total) * 100) : 0}%`;
+}
+
+function resetAll() {
+  stopSentenceAudio();
+  clearInterval(timerInterval);
+  isTimerStarted = false; timeSeconds = 0; correctScore = 0; incorrectScore = 0;
+  checkedStatus = new Array(quizData.length).fill(false);
+  userSelections = quizData.map(q => q.gaps.map(() => ""));
+  document.getElementById("timeDisplay").textContent = "00:00";
+  document.getElementById("correctCount").textContent = "0";
+  document.getElementById("incorrectCount").textContent = "0";
+  document.getElementById("progressBar").style.width = "0%";
+  document.getElementById("gameArea").style.display = "flex";
+  document.getElementById("resultScreen").style.display = "none";
+  renderAllLines();
+  showSentence(0);
+  clearCanvas();
+}
+
+// Pen drawing tool
+const canvas = document.getElementById("drawingCanvas");
+const ctx = canvas.getContext("2d");
+let drawing = false;
+window.penEnabled = false;
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; ctx.lineCap = "round"; ctx.lineWidth = 3; ctx.strokeStyle = "#ef4444"; }
+window.addEventListener("resize", resize); resize();
+function togglePen() {
+  window.penEnabled = !window.penEnabled;
+  canvas.classList.toggle("active", window.penEnabled);
+  const btn = document.getElementById("penBtn");
+  btn.classList.toggle("active", window.penEnabled);
+  btn.textContent = window.penEnabled ? "🖍️ Bút: BẬT" : "🖍️ Bút vẽ";
+}
+function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+canvas.addEventListener("pointerdown", e => { if (!window.penEnabled) return; drawing = true; ctx.beginPath(); ctx.moveTo(e.clientX, e.clientY); });
+canvas.addEventListener("pointermove", e => { if (!drawing || !window.penEnabled) return; ctx.lineTo(e.clientX, e.clientY); ctx.stroke(); });
+window.addEventListener("pointerup", () => drawing = false);
+
+renderAllLines();
+showSentence(0);
+</script>
+</body>
+</html>
